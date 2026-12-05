@@ -1,0 +1,12 @@
+{
+  "name": "nro-sppe-sistem",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node worker/build.mjs",
+    "dev": "node dev/server.mjs 8788"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.0"
+  }
+}

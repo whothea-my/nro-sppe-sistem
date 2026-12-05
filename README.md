@@ -1,4 +1,10 @@
-# Sistem Pemantauan MPB 2026–2035
+# Sistem Pemantauan MPB 2026–2035: Wilayah Utara (NRO)
+
+Versi untuk Pejabat Wilayah Utara: **Pulau Pinang, Kedah dan Perlis**. Disalin daripada sistem SRO (Johor dan Melaka) dan disesuaikan:
+
+- Daerah dan peta daerah Pulau Pinang (5), Kedah (12) dan Perlis (1 kawasan; Perlis tiada daerah pentadbiran). Sempadan daripada OpenStreetMap (ODbL).
+- Agensi negeri utara dalam `data/agencies.csv` (UPEN, InvestPenang, PDC, PSDC, Invest Kedah, PKNK, KTPC, LADA, PKENPs, PBT utama dan NCIA). **Cadangan: nama dan laman perlu disahkan Sekretariat.**
+- Data demo (`pilot-data.sql`, dijana oleh `dev/build-pilot.mjs`): 14 inisiatif negeri rekaan (9 Pulau Pinang, 4 Kedah, 1 Perlis), 19 program dan firma rekaan untuk ujian sahaja. Gantikan dengan data sebenar melalui templat dalam `data/templates/`.
 
 Pemantauan teras, agenda dan sub-inisiatif MPB oleh PM dan APM. Log masuk dengan akaun Microsoft agensi, kemudian papan pemantauan: angka utama, kemajuan mengikut teras dan daftar "Struktur pelan dan pemiliknya".
 

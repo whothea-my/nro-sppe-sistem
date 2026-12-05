@@ -54,25 +54,23 @@ JIM,Jabatan Insolvensi Malaysia,MdI,JPM,agensi,,www.mdi.gov.my
 MARDI,Institut Penyelidikan dan Kemajuan Pertanian Malaysia,MARDI,KPKM,agensi,,www.mardi.gov.my
 MPOB,Lembaga Minyak Sawit Malaysia,MPOB,KPK,agensi,,www.mpob.gov.my
 LGM,Lembaga Getah Malaysia,LGM,KPK,agensi,,www.lgm.gov.my
-UPENJ,Unit Perancang Ekonomi Negeri Johor,UPEN Johor,,negeri,JHR,www.johor.gov.my
-INVESTJOHOR,Invest Johor,Invest Johor,UPENJ,negeri,JHR,www.investjohor.gov.my
-JCORP,Johor Corporation,JCorp,,negeri,JHR,www.jcorp.com.my
-IRDA,Pihak Berkuasa Wilayah Pembangunan Iskandar,IRDA,,negeri,JHR,www.irda.com.my
 PERKESO,Pertubuhan Keselamatan Sosial,PERKESO,KESUMA,agensi,,https://www.perkeso.gov.my
-MPCSRO,Perbadanan Produktiviti Malaysia Pejabat Wilayah Selatan,MPC SRO,MPC,agensi,JHR,https://www.mpc.gov.my
-MBJB,Majlis Bandaraya Johor Bahru,MBJB,UPENJ,pbt,JHR,https://www.mbjb.gov.my
-MBIP,Majlis Bandaraya Iskandar Puteri,MBIP,UPENJ,pbt,JHR,https://www.mbip.gov.my
-MBPG,Majlis Bandaraya Pasir Gudang,MBPG,UPENJ,pbt,JHR,https://www.mbpg.gov.my
-MPBP,Majlis Perbandaran Batu Pahat,MPBP,UPENJ,pbt,JHR,https://www.mpbp.gov.my
-MPM,Majlis Perbandaran Muar,MPM,UPENJ,pbt,JHR,https://www.mpm.gov.my
-MPK,Majlis Perbandaran Kluang,MPK,UPENJ,pbt,JHR,https://www.mpk.gov.my
-MPKU,Majlis Perbandaran Kulai,MPKu,UPENJ,pbt,JHR,https://www.mpkulai.gov.my
-MPS,Majlis Perbandaran Segamat,MPS,UPENJ,pbt,JHR,https://www.mps.gov.my
-MPPN,Majlis Perbandaran Pengerang,MPPn,UPENJ,pbt,JHR,
-MDKT,Majlis Daerah Kota Tinggi,MDKT,UPENJ,pbt,JHR,https://www.mdkt.gov.my
-MDMS,Majlis Daerah Mersing,MDMersing,UPENJ,pbt,JHR,https://www.mdmersing.gov.my
-MDPN,Majlis Daerah Pontian,MDP,UPENJ,pbt,JHR,https://www.mdpontian.gov.my
-MDTK,Majlis Daerah Tangkak,MDT,UPENJ,pbt,JHR,https://www.mdtangkak.gov.my
-MDSR,Majlis Daerah Simpang Renggam,MDSR,UPENJ,pbt,JHR,https://www.mdsr.gov.my
-MDYP,Majlis Daerah Yong Peng,MDYP,UPENJ,pbt,JHR,https://www.mdyongpeng.gov.my
-MDLB,Majlis Daerah Labis,MDL,UPENJ,pbt,JHR,https://www.mdlabis.gov.my
+MPCNRO,Perbadanan Produktiviti Malaysia Pejabat Wilayah Utara,MPC NRO,MPC,agensi,PNG,https://www.mpc.gov.my
+NCIA,Pihak Berkuasa Pelaksanaan Koridor Utara,NCIA,KE,agensi,,www.koridorutara.com.my
+UPENPP,Unit Perancang Ekonomi Negeri Pulau Pinang,UPEN Pulau Pinang,,negeri,PNG,www.penang.gov.my
+INVESTPENANG,InvestPenang,InvestPenang,UPENPP,negeri,PNG,www.investpenang.gov.my
+PDC,Perbadanan Pembangunan Pulau Pinang,PDC,UPENPP,negeri,PNG,www.pdc.gov.my
+PSDC,Pusat Pembangunan Kemahiran Pulau Pinang,PSDC,UPENPP,negeri,PNG,www.psdc.org.my
+MBPP,Majlis Bandaraya Pulau Pinang,MBPP,UPENPP,pbt,PNG,www.mbpp.gov.my
+MBSP,Majlis Bandaraya Seberang Perai,MBSP,UPENPP,pbt,PNG,www.mbsp.gov.my
+UPENK,Unit Perancang Ekonomi Negeri Kedah,UPEN Kedah,,negeri,KDH,www.kedah.gov.my
+INVESTKEDAH,Invest Kedah,Invest Kedah,UPENK,negeri,KDH,www.investkedah.com.my
+PKNK,Perbadanan Kemajuan Negeri Kedah,PKNK,UPENK,negeri,KDH,www.pknk.gov.my
+KTPC,Kulim Technology Park Corporation,KTPC,PKNK,negeri,KDH,www.khtp.com.my
+LADA,Lembaga Pembangunan Langkawi,LADA,,agensi,KDH,www.lada.gov.my
+MBAS,Majlis Bandaraya Alor Setar,MBAS,UPENK,pbt,KDH,www.mbas.gov.my
+MPSPK,Majlis Perbandaran Sungai Petani,MPSPK,UPENK,pbt,KDH,www.mpspk.gov.my
+MPKK,Majlis Perbandaran Kulim,MPKK,UPENK,pbt,KDH,www.mpkk.gov.my
+UPENPS,Unit Perancang Ekonomi Negeri Perlis,UPEN Perlis,,negeri,PLS,www.perlis.gov.my
+PKENPS,Perbadanan Kemajuan Ekonomi Negeri Perlis,PKENPs,UPENPS,negeri,PLS,
+MPKGR,Majlis Perbandaran Kangar,MPKangar,UPENPS,pbt,PLS,www.mpkangar.gov.my

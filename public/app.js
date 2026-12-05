@@ -193,12 +193,12 @@ async function showLogin() {
   let dev = "";
   if (LOCAL) {
     const acc = await window.__MPB_LOCAL.accounts();
-    const DESC = { "pengurusan@demo.mpc.gov.my": "Pengurusan atasan: ringkasan eksekutif, lihat sahaja", "sekretariat@mpc.gov.my": "Sekretariat MPC: nampak semua, lantik pengurus, peringatan", "sro@mpc.gov.my": "Sekretariat SRO: inisiatif Johor dan Melaka",
+    const DESC = { "pengurusan@demo.mpc.gov.my": "Pengurusan atasan: ringkasan eksekutif, lihat sahaja", "sekretariat@mpc.gov.my": "Sekretariat MPC: nampak semua, lantik pengurus, peringatan", "nro@mpc.gov.my": "Sekretariat NRO: inisiatif Pulau Pinang, Kedah dan Pelaka",
       "pm.jhr@mpc.gov.my": "PM 2.4.JHR01 (Johor): isi butiran dan update bulanan", "pm.teras1@mpc.gov.my": "Pengurus Teras 1: lihat semua di bawah teras 1, beri ulasan",
       "pm1@mpc.gov.my": "PM 1.1.1: isi butiran, KPI, sasaran, laporan bulanan", "pm2@mpc.gov.my": "PM 1.1.2: sudah melapor hingga Okt", "pm3@smecorp.gov.my": "PM 1.1.3 (SME Corp): lewat 2 bulan",
       "viewer@ekonomi.gov.my": "Viewer 1.1.1: lihat sahaja" };
-    // Akaun perintis (data demo): Sekretariat SRO dan PM inisiatif negeri.
-    for (const a of acc) if (a.admin_region || /PM [0-9.]+(JHR|MLK)\d+/.test(a.roles || "")) DESC[a.email] = `${a.name}: ${a.admin_region ? "Sekretariat wilayah " + a.admin_region : (a.roles || "").split(", ").filter((r) => /JHR|MLK/.test(r)).join(", ")}`;
+    // Akaun perintis (data demo): Sekretariat NRO dan PM inisiatif negeri.
+    for (const a of acc) if (a.admin_region || /PM [0-9.]+(PNG|KDH|PLS)\d+/.test(a.roles || "")) DESC[a.email] = `${a.name}: ${a.admin_region ? "Sekretariat wilayah " + a.admin_region : (a.roles || "").split(", ").filter((r) => /PNG|KDH|PLS/.test(r)).join(", ")}`;
     const picks = (DEMO ? acc.filter((a) => DESC[a.email]).sort((a, b) => Object.keys(DESC).indexOf(a.email) - Object.keys(DESC).indexOf(b.email)) : acc.filter((a) => a.is_admin || DESC[a.email])).slice(0, 30);
     dev = DEMO
       ? `<div class="dev"><h3>Cuba sebagai</h3><p class="note">Demo dengan data contoh. Perubahan anda disimpan dalam browser ini sahaja.</p>
@@ -493,7 +493,7 @@ async function srchData() {
 function srchInit() {
   const d = document.getElementById("srch"), inp = document.getElementById("srchQ"), out = document.getElementById("srchR");
   if (!d) return;
-  const hint = `<p class="note">Taip sekurang-kurangnya 2 aksara: kod (cth. 2.4.JHR01), nama sub-inisiatif, kod program atau nama firma.</p>`;
+  const hint = `<p class="note">Taip sekurang-kurangnya 2 aksara: kod (cth. 2.4.PNG01), nama sub-inisiatif, kod program atau nama firma.</p>`;
   out.innerHTML = hint;
   d.addEventListener("toggle", () => { if (d.open) { setTimeout(() => inp.focus(), 0); srchData().catch(() => {}); } });
   let tm;
@@ -1364,8 +1364,8 @@ function agencyMeta(ag, leadTxt) {
 function progForm(p, R, node, form, extra) {
   p = p || {};
   return `<form class="fm" data-form="${form}" ${extra || ""}><div class="g2">
-    <div><label>Kod program</label><input name="code" required value="${esc(p.code || "")}" placeholder="contoh: PHC-JHR-2026" pattern="[A-Za-z0-9][A-Za-z0-9\\-]{1,39}"></div>
-    <div><label>Nama program</label><input name="name" required value="${esc(p.name || "")}" placeholder="contoh: Productivity Health Check Johor 2026"></div>
+    <div><label>Kod program</label><input name="code" required value="${esc(p.code || "")}" placeholder="contoh: PHC-PNG-2026" pattern="[A-Za-z0-9][A-Za-z0-9\\-]{1,39}"></div>
+    <div><label>Nama program</label><input name="name" required value="${esc(p.name || "")}" placeholder="contoh: Productivity Health Check Pulau Pinang 2026"></div>
     <div><label>Agensi pelaksana</label><select name="agency_code">${opts(R.agencies, p.agency_code, (a) => `${a.short || a.code} · ${a.name}`, (a) => a.code, "—")}</select></div>
     <div><label>Negeri</label><select name="state" ${node.state ? "disabled" : ""}>${opts(R.states, p.state || node.state, (x) => x.name, (x) => x.code, "Nasional / pelbagai negeri")}</select></div>
     <div><label>Kaedah pelaksanaan</label><select name="delivery">${opts(R.delivery, p.delivery || "khidmat nasihat")}</select></div>
@@ -1594,12 +1594,12 @@ async function mapPage() {
   const canAny = r.programs.some((p) => p.can);
   view.innerHTML = `${pstrip({ title: "Peta liputan daerah", sub: `Tekan daerah untuk melihat program di situ${canAny ? " dan kemas kini terus dari peta" : ""}.`, tabs: progTabs("/peta") })}
     ${avail.length ? `<section class="mapsec"><div id="mapBox"><p class="note">Memuatkan peta…</p></div></section>`
-      : `<p class="rolebox">Peta tersedia untuk Johor dan Melaka. Tiada program di negeri tersebut dalam skop anda.</p>`}`;
+      : `<p class="rolebox">Peta tersedia untuk Pulau Pinang, Kedah dan Perlis. Tiada program di negeri tersebut dalam skop anda.</p>`}`;
   if (avail.length) loadMap(avail);
 }
 
 // ---------- peta liputan daerah (satu negeri satu peta) ----------
-const MAP_ST = { JHR: "Johor", MLK: "Melaka" };
+const MAP_ST = { PNG: "Pulau Pinang", KDH: "Kedah", PLS: "Perlis" };
 const MAP_M = { kpi: ["Capaian KPI program", (d) => d.avg_kpi, (v) => (v == null ? "–" : v + "%")], firms: ["Firma peserta", (d) => d.firms, (v) => fmt(v)], programs: ["Program", (d) => d.programs.length, (v) => fmt(v)], prod: ["Purata perubahan produktiviti", (d) => d.avg_prod_change, (v) => (v == null ? "–" : (v > 0 ? "+" : "") + fmt(v, 1) + "%")] };
 const MCACHE = new Map();
 // Peta negeri sentiasa muat dalam skrin tanpa skrol: ketinggian dihadkan kepada ruang dari atas peta hingga bawah skrin.
@@ -1772,11 +1772,11 @@ async function auditPage() {
 
 function firmForm(f, R, form, extra, admin) {
   f = f || {};
-  const dist = R.districts.filter((x) => x.state === (f.state || "JHR"));
+  const dist = R.districts.filter((x) => x.state === (f.state || "PNG"));
   return `<form class="fm" data-form="${form}" data-input="firmState" ${extra || ""}><div class="g2">
     <div><label>Nombor SSM (12 digit)</label><input name="ssm_no" required pattern="[0-9]{12}" inputmode="numeric" value="${esc(f.ssm_no || "")}" placeholder="201901012345"></div>
     <div><label>Nama berdaftar</label><input name="name" required value="${esc(f.name || "")}"></div>
-    <div><label>Negeri</label><select name="state">${opts(R.states, f.state || "JHR", (x) => x.name, (x) => x.code)}</select></div>
+    <div><label>Negeri</label><select name="state">${opts(R.states, f.state || "PNG", (x) => x.name, (x) => x.code)}</select></div>
     <div><label>Daerah</label>${dist.length ? `<select name="district">${opts(dist.map((x) => x.name), f.district, undefined, undefined, "—")}</select>` : `<input name="district" value="${esc(f.district || "")}">`}</div>
     <div><label>Sektor (untuk definisi PKS)</label><select name="sector_group">${opts([["perkhidmatan", "Perkhidmatan dan lain-lain"], ["pembuatan", "Pembuatan"]], f.sector_group, (x) => x[1], (x) => x[0])}</select></div>
     <div><label>Seksyen MSIC 2008</label><select name="msic_section">${opts(R.msic, f.msic_section, (x) => x.code + " · " + x.name, (x) => x.code, "—")}</select></div>

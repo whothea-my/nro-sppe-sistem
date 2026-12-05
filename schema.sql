@@ -124,9 +124,10 @@ INSERT OR IGNORE INTO msic_sections(code, name) VALUES
  ('R','Kesenian, hiburan dan rekreasi'), ('S','Aktiviti perkhidmatan lain'), ('T','Aktiviti isi rumah sebagai majikan'),
  ('U','Aktiviti badan dan pertubuhan luar wilayah');
 INSERT OR IGNORE INTO districts(state, name) VALUES
- ('JHR','Batu Pahat'), ('JHR','Johor Bahru'), ('JHR','Kluang'), ('JHR','Kota Tinggi'), ('JHR','Kulai'), ('JHR','Mersing'),
- ('JHR','Muar'), ('JHR','Pontian'), ('JHR','Segamat'), ('JHR','Tangkak'),
- ('MLK','Alor Gajah'), ('MLK','Jasin'), ('MLK','Melaka Tengah');
+ ('PNG','Timur Laut'), ('PNG','Barat Daya'), ('PNG','Seberang Perai Utara'), ('PNG','Seberang Perai Tengah'), ('PNG','Seberang Perai Selatan'),
+ ('KDH','Baling'), ('KDH','Bandar Baharu'), ('KDH','Kota Setar'), ('KDH','Kuala Muda'), ('KDH','Kubang Pasu'), ('KDH','Kulim'),
+ ('KDH','Langkawi'), ('KDH','Padang Terap'), ('KDH','Pendang'), ('KDH','Pokok Sena'), ('KDH','Sik'), ('KDH','Yan'),
+ ('PLS','Perlis');
 INSERT OR IGNORE INTO sme_size_rules(sector_group, size, max_sales_rm, max_employees) VALUES
  ('pembuatan','mikro',299999.99,4), ('pembuatan','kecil',14999999.99,74), ('pembuatan','sederhana',50000000,200),
  ('perkhidmatan','mikro',299999.99,4), ('perkhidmatan','kecil',2999999.99,29), ('perkhidmatan','sederhana',20000000,75);

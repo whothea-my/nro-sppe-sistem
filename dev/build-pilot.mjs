@@ -1,12 +1,12 @@
-// Menjana pilot-data.sql: data demo lengkap untuk perintis Johor dan pemantauan nasional.
+// Menjana pilot-data.sql: data demo lengkap untuk perintis Wilayah Utara (Pulau Pinang, Kedah, Perlis) dan pemantauan nasional.
 // Guna:  node dev/build-pilot.mjs   (selepas schema.sql, seed.sql dan seed-data.sql dimuatkan)
 //
 // Kandungan (semua orang dan firma ialah rekaan untuk demo; e-mel di domain demo.* supaya tiada e-mel sebenar dihantar):
 //  - nama 66 sub-inisiatif daripada data/sub-inisiatif-tambahan.csv
-//  - PM/APM bagi 153 sub-inisiatif nasional, pengurus 3 teras dan 15 agenda, Sekretariat SRO
-//  - 14 inisiatif negeri (13 Johor, 1 Melaka) dengan butiran, KPI, sasaran, pencapaian, agensi dan PM/APM
+//  - PM/APM bagi 153 sub-inisiatif nasional, pengurus 3 teras dan 15 agenda, Sekretariat NRO
+//  - 14 inisiatif negeri (9 Pulau Pinang, 4 Kedah, 1 Perlis) dengan butiran, KPI, sasaran, pencapaian, agensi dan PM/APM
 //  - laporan bulanan Jan-Okt 2026 (ada yang ketinggalan dan tertunggak), ulasan pengurus
-//  - program, firma Johor dan penyertaan dengan produktiviti sebelum/selepas
+//  - program, firma Wilayah Utara dan penyertaan dengan produktiviti sebelum/selepas
 // Selamat dijalankan semula: semua INSERT OR IGNORE / WHERE NOT EXISTS.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -50,7 +50,7 @@ const MALAY_F = ["Nurul Aina", "Siti Hajar", "Nur Izzati", "Farah Hanim", "Aisha
 const MALAY_P = ["Abdullah", "Ismail", "Hassan", "Rahman", "Yusof", "Osman", "Ibrahim", "Salleh", "Kassim", "Hamid", "Mansor", "Jaafar", "Ariffin", "Bakar", "Zakaria", "Mohamad", "Latif", "Samad", "Hussin", "Rashid"];
 const CHINESE = ["Tan Wei Ming", "Lim Siew Ling", "Wong Kah Hoe", "Lee Mei Fong", "Chong Kok Wai", "Ng Pei Shan", "Teo Chee Keong", "Goh Hui Min", "Ong Boon Hock", "Yap Li Ying", "Chua Jun Hao", "Low Sze Wei", "Koh Ai Lin", "Lau Zhi Hao", "Ho Xin Yi"];
 const INDIAN = ["Kavitha a/p Subramaniam", "Ravi a/l Krishnan", "Devi a/p Muthu", "Suresh a/l Ramasamy", "Priya a/p Nadarajah", "Ganesh a/l Pillai", "Lakshmi a/p Arumugam", "Vinod a/l Selvaraj", "Shanti a/p Govindasamy", "Arun a/l Maniam"];
-const DOMAIN = { MPC: "mpc.gov.my", MPCSRO: "mpc.gov.my", MITI: "miti.gov.my", SMECORP: "smecorp.gov.my", MIDA: "mida.gov.my", MATRADE: "matrade.gov.my", MDEC: "mdec.com.my", HRDCORP: "hrdcorp.gov.my", KESUMA: "mohr.gov.my", JPK: "dsd.gov.my", MGTC: "mgtc.gov.my", UPENJ: "johor.gov.my", INVESTJOHOR: "investjohor.gov.my", IRDA: "irda.com.my", JCORP: "jcorp.com.my", KE: "ekonomi.gov.my", MOF: "mof.gov.my", KD: "digital.gov.my", MOSTI: "mosti.gov.my", KPT: "mohe.gov.my", BNM: "bnm.gov.my", SIRIM: "sirim.my", PEMUDAH: "pemudah.gov.my", DOSM: "dosm.gov.my", JPM: "jpm.gov.my", KUSKOP: "kuskop.gov.my", TALENTCORP: "talentcorp.com.my", PERKESO: "perkeso.gov.my" };
+const DOMAIN = { MPC: "mpc.gov.my", MPCSRO: "mpc.gov.my", MPCNRO: "mpc.gov.my", UPENPP: "penang.gov.my", INVESTPENANG: "investpenang.gov.my", PDC: "pdc.gov.my", PSDC: "psdc.org.my", MBPP: "mbpp.gov.my", MBSP: "mbsp.gov.my", UPENK: "kedah.gov.my", INVESTKEDAH: "investkedah.com.my", PKNK: "pknk.gov.my", KTPC: "khtp.com.my", LADA: "lada.gov.my", UPENPS: "perlis.gov.my", PKENPS: "pkenps.gov.my", KPKM: "kpkm.gov.my", MARDI: "mardi.gov.my", LGM: "lgm.gov.my", MITI: "miti.gov.my", SMECORP: "smecorp.gov.my", MIDA: "mida.gov.my", MATRADE: "matrade.gov.my", MDEC: "mdec.com.my", HRDCORP: "hrdcorp.gov.my", KESUMA: "mohr.gov.my", JPK: "dsd.gov.my", MGTC: "mgtc.gov.my", UPENJ: "johor.gov.my", INVESTJOHOR: "investjohor.gov.my", IRDA: "irda.com.my", JCORP: "jcorp.com.my", KE: "ekonomi.gov.my", MOF: "mof.gov.my", KD: "digital.gov.my", MOSTI: "mosti.gov.my", KPT: "mohe.gov.my", BNM: "bnm.gov.my", SIRIM: "sirim.my", PEMUDAH: "pemudah.gov.my", DOSM: "dosm.gov.my", JPM: "jpm.gov.my", KUSKOP: "kuskop.gov.my", TALENTCORP: "talentcorp.com.my", PERKESO: "perkeso.gov.my" };
 const domainOf = (code) => "demo." + (DOMAIN[code] || code.toLowerCase() + ".gov.my");
 const usedEmail = new Set();
 let pid = 0;
@@ -71,9 +71,9 @@ const addUser = (p, admin = 0, region = null) => { people.push(p); put(`INSERT O
 const appoint = (node, role, p, start = "2026-01-12T01:00:00.000Z") =>
   put(`INSERT INTO appointments(node_id,role,user_id,start_at) SELECT ${q(node)},'${role}',id,${q(start)} FROM users WHERE email = ${q(p.email)} AND NOT EXISTS (SELECT 1 FROM appointments WHERE node_id = ${q(node)} AND role = '${role}' AND end_at IS NULL);`);
 
-// Sekretariat wilayah SRO (Johor dan Melaka)
+// Sekretariat wilayah NRO (Pulau Pinang, Kedah dan Perlis)
 addUser({ email: "sekretariat@demo.mpc.gov.my", name: "Sekretariat MPB (demo)", org: "MPC" }, 1, null);
-const sro = addUser({ email: "sekretariat.sro@demo.mpc.gov.my", name: "Sekretariat MPB Pejabat Wilayah Selatan", org: "MPC SRO" }, 1, "SRO");
+const sro = addUser({ email: "sekretariat.nro@demo.mpc.gov.my", name: "Sekretariat MPB Pejabat Wilayah Utara", org: "MPC NRO" }, 1, "NRO");
 
 // Pengurus teras dan agenda: MPC
 const TERAS = ["1", "2", "3"], AGENDA = ["1.1", "1.2", "1.3", "1.4", "1.5", "2.1", "2.2", "2.3", "2.4", "2.5", "3.1", "3.2", "3.3", "3.4", "3.5"];
@@ -169,64 +169,64 @@ for (const n of NAT) {
 }
 put("");
 
-// ---------- 4. inisiatif negeri (perintis SRO) ----------
+// ---------- 4. inisiatif negeri (perintis NRO) ----------
 // [id, parent, negeri, nama, peneraju, rakan, butiran, KPI[], milestone[]]
 // KPI: [nama, unit, jenis, outcome?, sasaran {tahun: nilai}, prestasi]
 const S = [
-  ["1.1.JHR01", "1.1", "JHR", "Diagnostik produktiviti dan klinik Lean PMKS pembuatan koridor Pasir Gudang–Tebrau", "MPCSRO", ["UPENJ", "SMECORP", "MBPG"],
-    { kpi: "180 PMKS pembuatan di daerah Johor Bahru dan Pasir Gudang didiagnosis dan melaksanakan pelan tindakan Lean menjelang Dis 2026; 900 firma menjelang 2030", hasil: "Nilai ditambah sepekerja firma peserta meningkat 10% dalam tempoh 18 bulan; masa kitaran berkurang 15%", kelas: "va", unit: "firma", u30: 900, u35: 1800, rm: 1850000, k30: 0.1, k35: 0.15, pe30: 0.65, pe35: 0.7, atr: 0.5, dd: 0.8, just: "Purata nilai ditambah PMKS pembuatan Johor (Banci Ekonomi 2023) dan kesan purata program Lean MPC 2022-2025." },
+  ["1.1.PNG01", "1.1", "PNG", "Diagnostik produktiviti dan klinik Lean PMKS pembuatan Seberang Perai (Perai, Bukit Minyak, Batu Kawan)", "MPCNRO", ["UPENPP", "SMECORP", "MBSP"],
+    { kpi: "180 PMKS pembuatan di Seberang Perai didiagnosis dan melaksanakan pelan tindakan Lean menjelang Dis 2026; 900 firma menjelang 2030", hasil: "Nilai ditambah sepekerja firma peserta meningkat 10% dalam tempoh 18 bulan; masa kitaran berkurang 15%", kelas: "va", unit: "firma", u30: 900, u35: 1800, rm: 1950000, k30: 0.1, k35: 0.15, pe30: 0.65, pe35: 0.7, atr: 0.5, dd: 0.8, just: "Purata nilai ditambah PMKS pembuatan Pulau Pinang (Banci Ekonomi 2023) dan kesan purata program Lean MPC 2022-2025." },
     [["Bilangan PMKS didiagnosis dan melaksanakan pelan tindakan Lean", "firma", "kiraan", false, { 2026: 180, 2027: 200, 2028: 220, 2029: 150, 2030: 150 }, 0.97], ["Peningkatan nilai ditambah sepekerja firma peserta", "%", "kadar", true, { 2026: 6, 2027: 8, 2028: 10, 2029: 10, 2030: 10 }, 0.9]],
     [["Pelantikan 12 perunding Lean bertauliah", "2026-02-28", "Selesai"], ["Kohort 1: 60 firma didiagnosis", "2026-05-31", "Selesai"], ["Kohort 2: 60 firma didiagnosis", "2026-08-31", "Selesai"], ["Kohort 3 dan laporan impak tahunan", "2026-12-15", "Dalam pelaksanaan"]]],
-  ["1.2.JHR01", "1.2", "JHR", "Pendigitalan PMKS perkhidmatan di Johor Bahru dan Iskandar Puteri", "MDEC", ["MPCSRO", "MBJB", "MBIP"],
-    { kpi: "600 PMKS perkhidmatan menggunakan sekurang-kurangnya dua alat digital teras (POS awan, e-invois, tempahan dalam talian) menjelang Dis 2026", hasil: "Masa urusan pelanggan berkurang 20%; jualan dalam talian meningkat 15%", kelas: "va", unit: "firma", u30: 3000, u35: 6000, rm: 420000, k30: 0.08, k35: 0.12, pe30: 0.6, pe35: 0.65, atr: 0.45, dd: 0.75, just: "Nilai ditambah purata PMKS perkhidmatan mikro dan kecil Johor Bahru." },
+  ["1.2.PNG01", "1.2", "PNG", "Pendigitalan PMKS perkhidmatan dan peruncitan George Town dan Seberang Perai", "MDEC", ["MPCNRO", "MBPP", "MBSP"],
+    { kpi: "600 PMKS perkhidmatan menggunakan sekurang-kurangnya dua alat digital teras (POS awan, e-invois, tempahan dalam talian) menjelang Dis 2026", hasil: "Masa urusan pelanggan berkurang 20%; jualan dalam talian meningkat 15%", kelas: "va", unit: "firma", u30: 3000, u35: 6000, rm: 430000, k30: 0.08, k35: 0.12, pe30: 0.6, pe35: 0.65, atr: 0.45, dd: 0.75, just: "Nilai ditambah purata PMKS perkhidmatan mikro dan kecil George Town." },
     [["Bilangan PMKS perkhidmatan menggunakan dua alat digital teras", "firma", "kiraan", false, { 2026: 600, 2027: 700, 2028: 700, 2029: 500, 2030: 500 }, 0.78], ["Bilangan pemilik PMKS lulus literasi digital asas", "orang", "kiraan", false, { 2026: 900, 2027: 1000, 2028: 1000 }, 0.85]],
-    [["Pelancaran hab digital di Iskandar Puteri", "2026-03-15", "Selesai"], ["Integrasi e-Invois LHDN untuk 300 firma", "2026-07-31", "Selesai"], ["Penilaian pertengahan dan pelarasan vendor", "2026-10-31", "Tertangguh"]]],
-  ["1.2.JHR02", "1.2", "JHR", "Automasi dan robotik kolaboratif untuk PMKS perabot Muar dan Tangkak", "MPCSRO", ["MIDA", "MPM", "MDTK"],
-    { kpi: "45 pengeluar perabot Muar dan Tangkak memasang sekurang-kurangnya satu sel automasi (CNC, robot kemasan, conveyor) menjelang Dis 2026", hasil: "Output sepekerja meningkat 20%; kebergantungan pekerja asing berkurang 10%", kelas: "va", unit: "firma", u30: 250, u35: 450, rm: 3200000, k30: 0.15, k35: 0.2, pe30: 0.7, pe35: 0.7, atr: 0.55, dd: 0.85, just: "Muar ialah hab eksport perabot negara; nilai ditambah firma eksport sederhana." },
-    [["Bilangan pengeluar perabot memasang sel automasi", "firma", "kiraan", false, { 2026: 45, 2027: 50, 2028: 55, 2029: 50, 2030: 50 }, 0.62], ["Peratus pengurangan pekerja asing di firma peserta", "%", "kadar", true, { 2026: 5, 2027: 8, 2028: 10 }, 0.7]],
-    [["Pameran teknologi automasi perabot di Muar", "2026-03-20", "Selesai"], ["Geran padanan diluluskan untuk 30 firma", "2026-06-30", "Selesai"], ["Pemasangan sel automasi kohort 1", "2026-11-30", "Dalam pelaksanaan"]]],
-  ["1.3.JHR01", "1.3", "JHR", "TVET sistem dual bersama industri elektrik dan elektronik Johor (Senai, Kulai, Pasir Gudang)", "JPK", ["INVESTJOHOR", "HRDCORP", "MPCSRO"],
-    { kpi: "1,200 pelatih sistem dual di 40 syarikat E&E menjelang Dis 2026; 85% diserap bekerja", hasil: "Jurang kemahiran juruteknik E&E Johor dikurangkan; masa latihan pekerja baharu berkurang 30%", kelas: "na", unit: "orang", just: "Kesan RM dikira selepas kajian kesan penyerapan 2027." },
-    [["Bilangan pelatih sistem dual E&E", "orang", "kiraan", false, { 2026: 1200, 2027: 1500, 2028: 1800 }, 1.04], ["Kadar penyerapan pekerjaan lepasan sistem dual", "%", "kadar", true, { 2026: 85, 2027: 87, 2028: 90 }, 1.0]],
-    [["MoU dengan 40 syarikat E&E", "2026-02-15", "Selesai"], ["Ambilan pelatih sesi 1", "2026-03-01", "Selesai"], ["Ambilan pelatih sesi 2", "2026-09-01", "Selesai"]]],
-  ["1.4.JHR01", "1.4", "JHR", "Kecekapan tenaga dan pengurangan sisa industri di Pasir Gudang dan Tanjung Langsat", "MGTC", ["ST", "MBPG", "MPCSRO"],
-    { kpi: "80 kilang menyiapkan audit tenaga dan melaksanakan langkah penjimatan menjelang Dis 2026", hasil: "Penggunaan tenaga sepunit output berkurang 12%; sisa ke tapak pelupusan berkurang 20%", kelas: "sv", unit: "kilang", u30: 400, u35: 700, rm: 680000, k30: 0.12, k35: 0.15, pe30: 0.75, pe35: 0.8, atr: 0.6, dd: 0.85, just: "Purata bil tenaga kilang sederhana di Pasir Gudang; penjimatan audit tenaga Suruhanjaya Tenaga." },
+    [["Pelancaran hab digital di Seberang Jaya", "2026-03-15", "Selesai"], ["Integrasi e-Invois LHDN untuk 300 firma", "2026-07-31", "Selesai"], ["Penilaian pertengahan dan pelarasan vendor", "2026-10-31", "Tertangguh"]]],
+  ["1.2.PNG02", "1.2", "PNG", "Automasi pintar dan Industri 4.0 untuk PMKS pembekal E&E Bayan Lepas dan Batu Kawan", "MPCNRO", ["MIDA", "INVESTPENANG", "PSDC"],
+    { kpi: "45 PMKS pembekal E&E memasang sekurang-kurangnya satu sel automasi pintar (pemeriksaan optik, robot kolaboratif, MES) menjelang Dis 2026", hasil: "Output sepekerja meningkat 20%; kadar kecacatan berkurang 30%", kelas: "va", unit: "firma", u30: 250, u35: 450, rm: 3400000, k30: 0.15, k35: 0.2, pe30: 0.7, pe35: 0.7, atr: 0.55, dd: 0.85, just: "Nilai ditambah purata PMKS pembekal tahap 2 dalam rantaian E&E Pulau Pinang." },
+    [["Bilangan PMKS pembekal E&E memasang sel automasi pintar", "firma", "kiraan", false, { 2026: 45, 2027: 50, 2028: 55, 2029: 50, 2030: 50 }, 0.62], ["Peratus pengurangan kadar kecacatan di firma peserta", "%", "kadar", true, { 2026: 10, 2027: 20, 2028: 30 }, 0.7]],
+    [["Pameran teknologi automasi di Bayan Lepas", "2026-03-20", "Selesai"], ["Geran padanan diluluskan untuk 30 firma", "2026-06-30", "Selesai"], ["Pemasangan sel automasi kohort 1", "2026-11-30", "Dalam pelaksanaan"]]],
+  ["1.3.PNG01", "1.3", "PNG", "Latihan juruteknik semikonduktor dan E&E bersama industri (Bayan Lepas, Batu Kawan)", "PSDC", ["INVESTPENANG", "HRDCORP", "MPCNRO"],
+    { kpi: "1,200 pelatih juruteknik di 40 syarikat semikonduktor dan E&E menjelang Dis 2026; 85% diserap bekerja", hasil: "Jurang kemahiran juruteknik E&E Pulau Pinang dikurangkan; masa latihan pekerja baharu berkurang 30%", kelas: "na", unit: "orang", just: "Kesan RM dikira selepas kajian kesan penyerapan 2027." },
+    [["Bilangan pelatih juruteknik semikonduktor dan E&E", "orang", "kiraan", false, { 2026: 1200, 2027: 1500, 2028: 1800 }, 1.04], ["Kadar penyerapan pekerjaan lepasan latihan", "%", "kadar", true, { 2026: 85, 2027: 87, 2028: 90 }, 1.0]],
+    [["MoU dengan 40 syarikat semikonduktor dan E&E", "2026-02-15", "Selesai"], ["Ambilan pelatih sesi 1", "2026-03-01", "Selesai"], ["Ambilan pelatih sesi 2", "2026-09-01", "Selesai"]]],
+  ["1.4.KDH01", "1.4", "KDH", "Kecekapan tenaga dan pengurangan sisa industri di Taman Teknologi Tinggi Kulim", "MGTC", ["KTPC", "ST", "MPCNRO"],
+    { kpi: "80 kilang menyiapkan audit tenaga dan melaksanakan langkah penjimatan menjelang Dis 2026", hasil: "Penggunaan tenaga sepunit output berkurang 12%; sisa ke tapak pelupusan berkurang 20%", kelas: "sv", unit: "kilang", u30: 400, u35: 700, rm: 720000, k30: 0.12, k35: 0.15, pe30: 0.75, pe35: 0.8, atr: 0.6, dd: 0.85, just: "Purata bil tenaga kilang sederhana di Kulim; penjimatan audit tenaga Suruhanjaya Tenaga." },
     [["Bilangan kilang menyiapkan audit tenaga dan langkah penjimatan", "kilang", "kiraan", false, { 2026: 80, 2027: 90, 2028: 90, 2029: 70, 2030: 70 }, 0.88], ["Penjimatan tenaga terkumpul kilang peserta", "GWj", "kiraan", true, { 2026: 18, 2027: 25, 2028: 30 }, 0.82]],
     [["Senarai pendek 120 kilang berintensif tenaga", "2026-02-28", "Selesai"], ["Audit tenaga kohort 1 (40 kilang)", "2026-06-30", "Selesai"], ["Audit tenaga kohort 2 (40 kilang)", "2026-11-30", "Dalam pelaksanaan"]]],
-  ["1.5.JHR01", "1.5", "JHR", "Mekanisasi ladang sawit pekebun sederhana Johor untuk mengurangkan pekerja asing", "MPOB", ["JCORP", "KPK", "MPCSRO"],
-    { kpi: "250 ladang sederhana (40-500 hektar) menerima guna mesin penuai dan pengangkut buah menjelang Dis 2026", hasil: "Nisbah pekerja sehektar berkurang daripada 1:10 kepada 1:14", kelas: "sv", unit: "ladang", u30: 1200, u35: 2000, rm: 95000, k30: 0.25, k35: 0.3, pe30: 0.7, pe35: 0.75, atr: 0.5, dd: 0.85, just: "Kos levi dan upah pekerja asing ladang sederhana Johor." },
-    [["Bilangan ladang menerima guna mekanisasi penuaian", "ladang", "kiraan", false, { 2026: 250, 2027: 280, 2028: 300 }, 0.74], ["Nisbah hektar sepekerja di ladang peserta", "hektar", "kadar", true, { 2026: 11.5, 2027: 12.5, 2028: 14 }, 0.95]],
-    [["Demonstrasi mesin di Kluang dan Segamat", "2026-03-31", "Selesai"], ["Skim sewa beli mesin dibuka", "2026-05-15", "Selesai"]]],
-  ["2.1.JHR01", "2.1", "JHR", "Eksport PMKS makanan halal Johor ke Singapura dan ASEAN", "MATRADE", ["SMECORP", "JAKIM", "INVESTJOHOR"],
-    { kpi: "120 PMKS makanan halal Johor mula atau meningkatkan eksport ke Singapura dan ASEAN menjelang Dis 2026", hasil: "Nilai eksport firma peserta meningkat 25% dalam 2 tahun", kelas: "va", unit: "firma", u30: 500, u35: 900, rm: 1100000, k30: 0.18, k35: 0.25, pe30: 0.6, pe35: 0.65, atr: 0.4, dd: 0.8, just: "Nilai eksport purata PMKS makanan Johor ke Singapura (MATRADE 2024)." },
-    [["Bilangan PMKS halal memperoleh pesanan eksport baharu", "firma", "kiraan", false, { 2026: 120, 2027: 130, 2028: 130 }, 1.08], ["Nilai eksport firma peserta", "RM juta", "kiraan", true, { 2026: 85, 2027: 110, 2028: 140 }, 1.12]],
-    [["Misi perdagangan ke Singapura", "2026-04-20", "Selesai"], ["Pameran MIHAS dan padanan pembeli", "2026-09-10", "Selesai"], ["Misi perdagangan ke Jakarta dan Ho Chi Minh", "2026-11-25", "Dalam pelaksanaan"]]],
-  ["2.2.JHR01", "2.2", "JHR", "Pembangunan pembekal tempatan untuk pelabur di Zon Ekonomi Khas Johor–Singapura (JS-SEZ)", "INVESTJOHOR", ["MIDA", "IRDA", "MPCSRO"],
-    { kpi: "90 PMKS Johor layak sebagai pembekal berdaftar kepada syarikat utama di JS-SEZ menjelang Dis 2026", hasil: "Nilai perolehan tempatan syarikat utama JS-SEZ meningkat RM300 juta setahun menjelang 2028", kelas: "va", unit: "firma", u30: 450, u35: 800, rm: 2600000, k30: 0.12, k35: 0.18, pe30: 0.6, pe35: 0.65, atr: 0.45, dd: 0.75, just: "Purata nilai kontrak pembekal tahap 2 dalam rantaian E&E dan pusat data." },
-    [["Bilangan PMKS layak sebagai pembekal berdaftar syarikat utama", "firma", "kiraan", false, { 2026: 90, 2027: 110, 2028: 120 }, 0.66], ["Nilai kontrak pembekal tempatan dimeterai", "RM juta", "kiraan", true, { 2026: 120, 2027: 200, 2028: 300 }, 0.58]],
-    [["Pemetaan keperluan 25 syarikat utama", "2026-03-31", "Selesai"], ["Audit kesediaan pembekal (100 firma)", "2026-07-31", "Selesai"], ["Hari padanan pembekal JS-SEZ", "2026-10-15", "Tertangguh"]]],
-  ["2.3.JHR01", "2.3", "JHR", "Penghiliran oleokimia sawit dan bahan kimia khusus di Pengerang dan Pasir Gudang", "MIDA", ["MPOB", "JCORP", "MPPN"],
-    { kpi: "8 projek penghiliran oleokimia dan bahan kimia khusus diluluskan dengan pelaburan RM2.5 bilion menjelang Dis 2026", hasil: "Nilai ditambah domestik sawit meningkat; 1,500 pekerjaan berkemahiran", kelas: "va", unit: "projek", u30: 30, u35: 50, rm: 95000000, k30: 0.05, k35: 0.08, pe30: 0.8, pe35: 0.8, atr: 0.35, dd: 0.7, just: "Purata nilai ditambah projek oleokimia di PIPC Pengerang." },
-    [["Bilangan projek penghiliran diluluskan", "projek", "kiraan", false, { 2026: 8, 2027: 8, 2028: 6 }, 1.0], ["Nilai pelaburan diluluskan", "RM juta", "kiraan", true, { 2026: 2500, 2027: 2500, 2028: 2000 }, 0.94]],
-    [["Pakej insentif penghiliran Johor dimuktamadkan", "2026-04-30", "Selesai"], ["Roadshow pelabur ke Jepun dan Korea", "2026-08-30", "Selesai"]]],
-  ["2.4.JHR01", "2.4", "JHR", "Program Lean dan automasi asas untuk PMKS pembuatan Johor", "MPCSRO", ["UPENJ", "SMECORP", "INVESTJOHOR"],
-    { kpi: "120 PMKS pembuatan di Johor melaksanakan Lean dan automasi asas menjelang Dis 2026; 600 firma menjelang 2030", hasil: "Nilai ditambah sepekerja firma peserta meningkat 8% dalam 2 tahun", kelas: "va", unit: "firma", u30: 600, u35: 1100, rm: 2400000, k30: 0.06, k35: 0.08, pe30: 0.6, pe35: 0.65, atr: 0.5, dd: 0.8, just: "Purata nilai ditambah PMKS pembuatan Johor dan kesan program Lean MPC 2022-2025." },
-    [["Bilangan PMKS pembuatan Johor melaksanakan Lean dan automasi asas", "firma", "kiraan", false, { 2026: 120, 2027: 150, 2028: 160, 2029: 170, 2030: 180 }, 0.93], ["Peningkatan nilai ditambah sepekerja firma peserta", "%", "kadar", true, { 2026: 5, 2027: 7, 2028: 8 }, 1.1]],
+  ["1.5.KDH01", "1.5", "KDH", "Mekanisasi dan pertanian tepat untuk pengusaha padi Kedah", "KPKM", ["MARDI", "UPENK", "MPCNRO"],
+    { kpi: "250 pengusaha dan kontraktor jentera padi menerima guna jentera tanam dan dron pertanian menjelang Dis 2026", hasil: "Hasil padi sehektar meningkat 10%; kos buruh sehektar berkurang 20%", kelas: "sv", unit: "pengusaha", u30: 1200, u35: 2000, rm: 90000, k30: 0.2, k35: 0.25, pe30: 0.7, pe35: 0.75, atr: 0.5, dd: 0.85, just: "Kos buruh dan input purata pengusaha padi di kawasan jelapang Kedah." },
+    [["Bilangan pengusaha padi menerima guna mekanisasi dan dron", "pengusaha", "kiraan", false, { 2026: 250, 2027: 280, 2028: 300 }, 0.74], ["Purata hasil padi sehektar di kawasan peserta", "tan", "kadar", true, { 2026: 5.2, 2027: 5.5, 2028: 5.8 }, 0.95]],
+    [["Demonstrasi jentera dan dron di Kota Setar dan Yan", "2026-03-31", "Selesai"], ["Skim sewa beli jentera dibuka", "2026-05-15", "Selesai"]]],
+  ["2.1.PNG01", "2.1", "PNG", "Eksport PMKS makanan dan produk halal Pulau Pinang ke Thailand selatan dan ASEAN", "MATRADE", ["SMECORP", "JAKIM", "INVESTPENANG"],
+    { kpi: "120 PMKS makanan dan produk halal Pulau Pinang mula atau meningkatkan eksport ke ASEAN menjelang Dis 2026", hasil: "Nilai eksport firma peserta meningkat 25% dalam 2 tahun", kelas: "va", unit: "firma", u30: 500, u35: 900, rm: 1050000, k30: 0.18, k35: 0.25, pe30: 0.6, pe35: 0.65, atr: 0.4, dd: 0.8, just: "Nilai eksport purata PMKS makanan Pulau Pinang ke ASEAN (MATRADE 2024)." },
+    [["Bilangan PMKS memperoleh pesanan eksport baharu", "firma", "kiraan", false, { 2026: 120, 2027: 130, 2028: 130 }, 1.08], ["Nilai eksport firma peserta", "RM juta", "kiraan", true, { 2026: 85, 2027: 110, 2028: 140 }, 1.12]],
+    [["Misi perdagangan ke Hat Yai dan Songkhla", "2026-04-20", "Selesai"], ["Pameran MIHAS dan padanan pembeli", "2026-09-10", "Selesai"], ["Misi perdagangan ke Jakarta dan Ho Chi Minh", "2026-11-25", "Dalam pelaksanaan"]]],
+  ["2.2.PNG01", "2.2", "PNG", "Pembangunan pembekal tempatan untuk syarikat multinasional E&E di Pulau Pinang", "INVESTPENANG", ["MIDA", "PDC", "MPCNRO"],
+    { kpi: "90 PMKS Pulau Pinang layak sebagai pembekal berdaftar kepada syarikat multinasional E&E menjelang Dis 2026", hasil: "Nilai perolehan tempatan syarikat multinasional meningkat RM300 juta setahun menjelang 2028", kelas: "va", unit: "firma", u30: 450, u35: 800, rm: 2700000, k30: 0.12, k35: 0.18, pe30: 0.6, pe35: 0.65, atr: 0.45, dd: 0.75, just: "Purata nilai kontrak pembekal tahap 2 dalam rantaian E&E Pulau Pinang." },
+    [["Bilangan PMKS layak sebagai pembekal berdaftar syarikat multinasional", "firma", "kiraan", false, { 2026: 90, 2027: 110, 2028: 120 }, 0.66], ["Nilai kontrak pembekal tempatan dimeterai", "RM juta", "kiraan", true, { 2026: 120, 2027: 200, 2028: 300 }, 0.58]],
+    [["Pemetaan keperluan 25 syarikat multinasional", "2026-03-31", "Selesai"], ["Audit kesediaan pembekal (100 firma)", "2026-07-31", "Selesai"], ["Hari padanan pembekal multinasional", "2026-10-15", "Tertangguh"]]],
+  ["2.3.KDH01", "2.3", "KDH", "Penghiliran produk getah dan sarung tangan di Kulim dan Sungai Petani", "MIDA", ["LGM", "KTPC", "INVESTKEDAH"],
+    { kpi: "8 projek penghiliran produk getah diluluskan dengan pelaburan RM1.5 bilion menjelang Dis 2026", hasil: "Nilai ditambah domestik getah meningkat; 1,200 pekerjaan berkemahiran", kelas: "va", unit: "projek", u30: 30, u35: 50, rm: 60000000, k30: 0.05, k35: 0.08, pe30: 0.8, pe35: 0.8, atr: 0.35, dd: 0.7, just: "Purata nilai ditambah projek produk getah di Kulim dan Sungai Petani." },
+    [["Bilangan projek penghiliran diluluskan", "projek", "kiraan", false, { 2026: 8, 2027: 8, 2028: 6 }, 1.0], ["Nilai pelaburan diluluskan", "RM juta", "kiraan", true, { 2026: 1500, 2027: 1500, 2028: 1200 }, 0.94]],
+    [["Pakej insentif penghiliran getah Kedah dimuktamadkan", "2026-04-30", "Selesai"], ["Roadshow pelabur ke Jepun dan Korea", "2026-08-30", "Selesai"]]],
+  ["2.4.PNG01", "2.4", "PNG", "Program Lean dan automasi asas untuk PMKS pembuatan Pulau Pinang", "MPCNRO", ["UPENPP", "SMECORP", "INVESTPENANG"],
+    { kpi: "120 PMKS pembuatan di Pulau Pinang melaksanakan Lean dan automasi asas menjelang Dis 2026; 600 firma menjelang 2030", hasil: "Nilai ditambah sepekerja firma peserta meningkat 8% dalam 2 tahun", kelas: "va", unit: "firma", u30: 600, u35: 1100, rm: 2500000, k30: 0.06, k35: 0.08, pe30: 0.6, pe35: 0.65, atr: 0.5, dd: 0.8, just: "Purata nilai ditambah PMKS pembuatan Pulau Pinang dan kesan program Lean MPC 2022-2025." },
+    [["Bilangan PMKS pembuatan melaksanakan Lean dan automasi asas", "firma", "kiraan", false, { 2026: 120, 2027: 150, 2028: 160, 2029: 170, 2030: 180 }, 0.93], ["Peningkatan nilai ditambah sepekerja firma peserta", "%", "kadar", true, { 2026: 5, 2027: 7, 2028: 8 }, 1.1]],
     [["Pemilihan firma kohort 1", "2026-02-28", "Selesai"], ["Bengkel Lean 5 hari kohort 1", "2026-04-30", "Selesai"], ["Bimbingan di kilang 6 bulan", "2026-10-31", "Selesai"], ["Laporan impak dan kohort 2", "2026-12-31", "Dalam pelaksanaan"]]],
-  ["3.1.JHR01", "3.1", "JHR", "Pelesenan perniagaan satu hentian berasaskan risiko di PBT Johor", "UPENJ", ["MBJB", "MBIP", "MPBP", "PEMUDAH"],
-    { kpi: "Purata tempoh kelulusan lesen premis perniagaan berisiko rendah di 16 PBT Johor dikurangkan kepada 3 hari bekerja menjelang Dis 2026", hasil: "Kos pematuhan perniagaan berkurang; 70% permohonan diluluskan secara automatik dalam talian", kelas: "sv", unit: "permohonan", u30: 60000, u35: 80000, rm: 450, k30: 0.6, k35: 0.7, pe30: 0.9, pe35: 0.9, atr: 0.7, dd: 0.9, just: "Kos masa dan perjalanan purata satu permohonan lesen premis (kajian PEMUDAH)." },
-    [["Purata tempoh kelulusan lesen premis berisiko rendah", "hari", "kadar", true, { 2026: 3, 2027: 2, 2028: 1 }, 0.85, "turun"], ["Bilangan PBT menggunakan sistem pelesenan dalam talian bersepadu", "PBT", "kadar", false, { 2026: 16, 2027: 16 }, 0.75]],
-    [["Penyeragaman senarai semak lesen 16 PBT", "2026-03-31", "Selesai"], ["Sistem dalam talian di MBJB, MBIP dan MBPG", "2026-06-30", "Selesai"], ["Peluasan ke 13 PBT lain", "2026-12-31", "Dalam pelaksanaan"]]],
-  ["3.3.JHR01", "3.3", "JHR", "Mobiliti pekerja ke koridor perindustrian Senai–Kulai–Sedenak", "IRDA", ["MPKU", "MBIP", "UPENJ"],
-    { kpi: "12 laluan bas pekerja berjadual ke kawasan perindustrian Senai, Kulai dan Sedenak beroperasi menjelang Dis 2026", hasil: "Masa perjalanan purata pekerja berkurang 20 minit; kadar lewat dan ketidakhadiran berkurang", kelas: "na", unit: "laluan", just: "Kesan RM dinilai selepas tinjauan pekerja 2027." },
-    [["Bilangan laluan bas pekerja berjadual beroperasi", "laluan", "kadar", false, { 2026: 12, 2027: 18, 2028: 24 }, 0.84], ["Purata penumpang harian", "orang", "kadar", true, { 2026: 6000, 2027: 9000, 2028: 12000 }, 0.71]],
-    [["Kajian permintaan perjalanan pekerja", "2026-03-31", "Selesai"], ["Operasi 6 laluan pertama", "2026-07-01", "Selesai"]]],
-  ["3.4.JHR01", "3.4", "JHR", "QE5.0 kaunter hadapan dan produktiviti perkhidmatan PBT Johor", "MPCSRO", ["UPENJ", "MBJB", "MPK", "MPS"],
-    { kpi: "40 kaunter hadapan PBT Johor disijilkan QE5.0 dengan masa menunggu purata di bawah 15 minit menjelang Dis 2026", hasil: "Indeks kepuasan pelanggan PBT melebihi 85%; masa urusan kaunter berkurang 30%", kelas: "sv", unit: "kaunter", u30: 120, u35: 160, rm: 210000, k30: 0.3, k35: 0.35, pe30: 0.85, pe35: 0.9, atr: 0.6, dd: 0.9, just: "Kos masa pelanggan dan kakitangan kaunter PBT." },
-    [["Bilangan kaunter PBT disijilkan QE5.0", "kaunter", "kiraan", false, { 2026: 40, 2027: 40, 2028: 40 }, 1.05], ["Purata masa menunggu di kaunter", "minit", "kadar", true, { 2026: 15, 2027: 12, 2028: 10 }, 0.95, "turun"]],
+  ["3.1.PNG01", "3.1", "PNG", "Pelesenan perniagaan satu hentian berasaskan risiko di MBPP dan MBSP", "UPENPP", ["MBPP", "MBSP", "PEMUDAH"],
+    { kpi: "Purata tempoh kelulusan lesen premis perniagaan berisiko rendah di MBPP dan MBSP dikurangkan kepada 3 hari bekerja menjelang Dis 2026", hasil: "Kos pematuhan perniagaan berkurang; 70% permohonan diluluskan secara automatik dalam talian", kelas: "sv", unit: "permohonan", u30: 40000, u35: 55000, rm: 450, k30: 0.6, k35: 0.7, pe30: 0.9, pe35: 0.9, atr: 0.7, dd: 0.9, just: "Kos masa dan perjalanan purata satu permohonan lesen premis (kajian PEMUDAH)." },
+    [["Purata tempoh kelulusan lesen premis berisiko rendah", "hari", "kadar", true, { 2026: 3, 2027: 2, 2028: 1 }, 0.85, "turun"], ["Peratus permohonan lesen diproses dalam talian", "%", "kadar", false, { 2026: 70, 2027: 85 }, 0.75]],
+    [["Penyeragaman senarai semak lesen MBPP dan MBSP", "2026-03-31", "Selesai"], ["Sistem dalam talian di MBPP", "2026-06-30", "Selesai"], ["Peluasan ke MBSP", "2026-12-31", "Dalam pelaksanaan"]]],
+  ["3.4.PNG01", "3.4", "PNG", "QE5.0 kaunter hadapan dan produktiviti perkhidmatan PBT Pulau Pinang", "MPCNRO", ["UPENPP", "MBPP", "MBSP"],
+    { kpi: "40 kaunter hadapan PBT dan jabatan negeri Pulau Pinang disijilkan QE5.0 dengan masa menunggu purata di bawah 15 minit menjelang Dis 2026", hasil: "Indeks kepuasan pelanggan melebihi 85%; masa urusan kaunter berkurang 30%", kelas: "sv", unit: "kaunter", u30: 120, u35: 160, rm: 210000, k30: 0.3, k35: 0.35, pe30: 0.85, pe35: 0.9, atr: 0.6, dd: 0.9, just: "Kos masa pelanggan dan kakitangan kaunter PBT." },
+    [["Bilangan kaunter disijilkan QE5.0", "kaunter", "kiraan", false, { 2026: 40, 2027: 40, 2028: 40 }, 1.05], ["Purata masa menunggu di kaunter", "minit", "kadar", true, { 2026: 15, 2027: 12, 2028: 10 }, 0.95, "turun"]],
     [["Penilaian asas 60 kaunter", "2026-02-28", "Selesai"], ["Bengkel QE5.0 untuk penyelia kaunter", "2026-05-31", "Selesai"], ["Audit pensijilan kitaran 1", "2026-09-30", "Selesai"]]],
-  ["1.1.MLK01", "1.1", "MLK", "Pemantapan pengurusan firma pelancongan dan hospitaliti Melaka", "MPC", ["SMECORP"],
-    { kpi: "150 firma pelancongan dan hospitaliti Melaka melaksanakan amalan pengurusan berkualiti menjelang Dis 2026", hasil: "Kadar penginapan dan perbelanjaan pelancong seorang meningkat", kelas: "na", unit: "firma", just: "Kesan RM dinilai selepas data asas pelancongan 2025." },
+  ["2.4.PLS01", "2.4", "PLS", "Lean dan pendigitalan PMKS pemprosesan makanan Perlis", "MPCNRO", ["PKENPS", "SMECORP", "UPENPS"],
+    { kpi: "40 PMKS pemprosesan makanan Perlis melaksanakan Lean dan sekurang-kurangnya satu alat digital menjelang Dis 2026", hasil: "Nilai ditambah sepekerja firma peserta meningkat 8%; pembaziran bahan mentah berkurang 15%", kelas: "va", unit: "firma", u30: 200, u35: 350, rm: 380000, k30: 0.06, k35: 0.08, pe30: 0.6, pe35: 0.65, atr: 0.5, dd: 0.8, just: "Purata nilai ditambah PMKS makanan mikro dan kecil Perlis." },
+    [["Bilangan PMKS makanan melaksanakan Lean dan alat digital", "firma", "kiraan", false, { 2026: 40, 2027: 50, 2028: 60 }, 0.88]],
+    [["Pemilihan firma kohort 1", "2026-03-15", "Selesai"], ["Bengkel Lean di Kangar", "2026-06-30", "Selesai"]]],
+  ["1.1.KDH01", "1.1", "KDH", "Pemantapan pengurusan firma pelancongan dan hospitaliti Langkawi", "MPC", ["LADA", "SMECORP"],
+    { kpi: "150 firma pelancongan dan hospitaliti Langkawi melaksanakan amalan pengurusan berkualiti menjelang Dis 2026", hasil: "Kadar penginapan dan perbelanjaan pelancong seorang meningkat", kelas: "na", unit: "firma", just: "Kesan RM dinilai selepas data asas pelancongan 2025." },
     [["Bilangan firma pelancongan melaksanakan amalan pengurusan berkualiti", "firma", "kiraan", false, { 2026: 150, 2027: 170, 2028: 180 }, 0.55]],
     [["Pemilihan firma kohort 1", "2026-04-30", "Selesai"]]],
 ];
@@ -235,19 +235,19 @@ for (const [id, parent, st, name, lead, partners, d, kpis, ms] of S) {
   put(`UPDATE nodes SET sort = sort + 1 WHERE sort > (SELECT MAX(sort) FROM nodes WHERE id = ${q(parent)} OR id LIKE ${q(parent + ".%")}) AND NOT EXISTS (SELECT 1 FROM nodes WHERE id = ${q(id)});`);
   put(`INSERT OR IGNORE INTO nodes(id,level,parent,name,sort,state,lead_agency) SELECT ${q(id)},3,${q(parent)},${q(name)},MAX(sort)+1,${q(st)},${q((agencies[lead] || {}).short || lead)} FROM nodes WHERE id = ${q(parent)} OR id LIKE ${q(parent + ".%")};`);
   [[lead, "peneraju"], ...partners.map((c) => [c, "rakan"])].forEach(([c, r]) => put(`INSERT OR IGNORE INTO node_agencies(node_id,agency_code,role,confirmed) VALUES (${q(id)},${q(c)},'${r}',1);`));
-  const pm = addUser(person(lead === "MPC" || lead === "MPCSRO" ? "MPCSRO" : lead)), apm = addUser(person(lead === "MPCSRO" || lead === "MPC" ? partners[0] : "MPCSRO"));
+  const pm = addUser(person(lead === "MPC" || lead === "MPCNRO" ? "MPCNRO" : lead)), apm = addUser(person(lead === "MPCNRO" || lead === "MPC" ? partners[0] : "MPCNRO"));
   appoint(id, "PM", pm, "2026-01-10T01:00:00.000Z"); appoint(id, "APM", apm, "2026-01-10T01:00:00.000Z");
   statePeople[id] = { pm, apm };
-  const sub = dayIso(2026, id === "1.1.MLK01" ? 3 : 1, 15 + Math.floor(rnd() * 10));
-  put(`INSERT OR IGNORE INTO details(node_id,kpi_text,hasil,kelas,unit,u30,u35,rm,k30,k35,pe30,pe35,atr,dd,just,nota,submitted_at,updated_at,updated_by) SELECT ${[id, d.kpi, d.hasil, d.kelas, d.unit, d.u30, d.u35, d.rm, d.k30, d.k35, d.pe30, d.pe35, d.atr, d.dd, d.just, "Inisiatif perintis Pejabat Wilayah Selatan (SRO)."].map(q).join(",")},${q(sub)},${q(sub)},id FROM users WHERE email = ${q(pm.email)};`);
+  const sub = dayIso(2026, id === "1.1.KDH01" ? 3 : 1, 15 + Math.floor(rnd() * 10));
+  put(`INSERT OR IGNORE INTO details(node_id,kpi_text,hasil,kelas,unit,u30,u35,rm,k30,k35,pe30,pe35,atr,dd,just,nota,submitted_at,updated_at,updated_by) SELECT ${[id, d.kpi, d.hasil, d.kelas, d.unit, d.u30, d.u35, d.rm, d.k30, d.k35, d.pe30, d.pe35, d.atr, d.dd, d.just, "Inisiatif perintis Pejabat Wilayah Utara (NRO)."].map(q).join(",")},${q(sub)},${q(sub)},id FROM users WHERE email = ${q(pm.email)};`);
   kpis.forEach(([kn, unit, type, outcome, tg, perf, dir], i) => {
-    put(`INSERT INTO kpis(node_id,name,unit,type,kind,direction,baseline,baseline_year,source,is_primary,sort,created_at) SELECT ${[id, kn, unit, type, outcome ? "outcome" : "output", dir || "naik"].map(q).join(",")},NULL,NULL,'Laporan program PM/APM (disahkan Sekretariat SRO)',${i === 0 ? 1 : 0},${i},${q(sub)} WHERE NOT EXISTS (SELECT 1 FROM kpis WHERE node_id = ${q(id)} AND name = ${q(kn)});`);
+    put(`INSERT INTO kpis(node_id,name,unit,type,kind,direction,baseline,baseline_year,source,is_primary,sort,created_at) SELECT ${[id, kn, unit, type, outcome ? "outcome" : "output", dir || "naik"].map(q).join(",")},NULL,NULL,'Laporan program PM/APM (disahkan Sekretariat NRO)',${i === 0 ? 1 : 0},${i},${q(sub)} WHERE NOT EXISTS (SELECT 1 FROM kpis WHERE node_id = ${q(id)} AND name = ${q(kn)});`);
     for (const [y, v] of Object.entries(tg)) put(`INSERT OR IGNORE INTO targets(kpi_id,year,target) SELECT id,${y},${v} FROM kpis WHERE node_id = ${q(id)} AND name = ${q(kn)};`);
     const t = tg[2026];
     let series;
     if (dir === "turun") { const start = t * 1.9, end = t / perf; series = MONTHS.map((m) => [m, tidy(start + ((end - start) * m) / 10)]); }
-    else series = monthlySeries(type, t, type === "kadar" ? t * 0.55 : null, perf, 1, id === "2.2.JHR01" ? 2 : id === "1.2.JHR02" ? 1 : 0);
-    if (id === "1.1.MLK01") series = series.filter(([m]) => m >= 3);
+    else series = monthlySeries(type, t, type === "kadar" ? t * 0.55 : null, perf, 1, id === "2.2.PNG01" ? 2 : id === "1.2.PNG02" ? 1 : 0);
+    if (id === "1.1.KDH01") series = series.filter(([m]) => m >= 3);
     writeMonthly(id, kn, series, i === 0 ? pm : apm, unit, type);
   });
   ms.forEach(([n, due, stt], i) => put(`INSERT INTO milestones(node_id,name,due,status,done_at,sort) SELECT ${[id, n, due, stt].map(q).join(",")},${stt === "Selesai" ? q(due + "T08:00:00.000Z") : "NULL"},${i} WHERE NOT EXISTS (SELECT 1 FROM milestones WHERE node_id = ${q(id)} AND name = ${q(n)});`));
@@ -256,11 +256,11 @@ put("");
 
 // ulasan pengurus agenda dan balasan PM
 const COMMENTS = [
-  ["2.2.JHR01", "Laporan Sep dan Okt belum dihantar dan pencapaian 66% berbanding jangkaan. Sila kemukakan pelan pemulihan dan tarikh baharu Hari padanan pembekal.", "Maaf atas kelewatan. Hari padanan ditangguh kerana dua syarikat utama menunda pengumuman pelaburan. Tarikh baharu 20 Jan 2027; laporan Sep dan Okt akan dihantar minggu ini."],
-  ["1.2.JHR02", "Pemasangan sel automasi perlahan. Adakah isu bekalan mesin atau kelulusan geran?", "Kelulusan geran selesai, tetapi tempoh penghantaran mesin CNC 14 minggu. 18 firma dijangka siap pasang sebelum Disember."],
-  ["2.1.JHR01", "Pencapaian melebihi sasaran. Sila kongsi amalan terbaik misi perdagangan Singapura untuk agenda 2.1 negeri lain.", null],
-  ["1.2.JHR01", "Milestone penilaian pertengahan tertangguh. Apakah kesan kepada sasaran 600 firma?", "Vendor POS ditukar pada Okt; sasaran 600 masih boleh dicapai dengan kohort tambahan November."],
-  ["1.1.MLK01", "Butiran dihantar lewat (Mac) dan pencapaian 55%. Mohon jadual pemulihan sebelum mesyuarat SRO.", null],
+  ["2.2.PNG01", "Laporan Sep dan Okt belum dihantar dan pencapaian 66% berbanding jangkaan. Sila kemukakan pelan pemulihan dan tarikh baharu Hari padanan pembekal.", "Maaf atas kelewatan. Hari padanan ditangguh kerana dua syarikat multinasional menunda pengumuman pelaburan. Tarikh baharu 20 Jan 2027; laporan Sep dan Okt akan dihantar minggu ini."],
+  ["1.2.PNG02", "Pemasangan sel automasi perlahan. Adakah isu bekalan peralatan atau kelulusan geran?", "Kelulusan geran selesai, tetapi tempoh penghantaran sistem pemeriksaan optik 14 minggu. 18 firma dijangka siap pasang sebelum Disember."],
+  ["2.1.PNG01", "Pencapaian melebihi sasaran. Sila kongsi amalan terbaik misi perdagangan Thailand selatan untuk agenda 2.1 negeri lain.", null],
+  ["1.2.PNG01", "Milestone penilaian pertengahan tertangguh. Apakah kesan kepada sasaran 600 firma?", "Vendor POS ditukar pada Okt; sasaran 600 masih boleh dicapai dengan kohort tambahan November."],
+  ["1.1.KDH01", "Butiran dihantar lewat (Mac) dan pencapaian 55%. Mohon jadual pemulihan sebelum mesyuarat NRO.", null],
 ];
 COMMENTS.forEach(([id, c, reply], i) => {
   const mgr = managers[id.split(".").slice(0, 2).join(".")], at = dayIso(2026, 11, 10 + i);
@@ -272,47 +272,60 @@ put("");
 // ---------- 5. program, firma dan penyertaan ----------
 // [nod, kod, nama, agensi, kaedah, mula, tamat, bajet, sasaran firma, status, sektor firma, penerangan]
 const P = [
-  ["1.1.JHR01", "PHC-JHR-2026-K1", "Productivity Health Check Pasir Gudang kohort 1", "MPCSRO", "diagnostik", "2026-02-01", "2026-05-31", 210000, 60, "selesai", "C", "Diagnostik 2 hari di kilang, laporan penanda aras dan pelan tindakan 90 hari."],
-  ["1.1.JHR01", "PHC-JHR-2026-K2", "Productivity Health Check Tebrau kohort 2", "MPCSRO", "diagnostik", "2026-05-15", "2026-08-31", 210000, 60, "selesai", "C", "Diagnostik dan klinik Lean untuk firma di Tebrau dan Plentong."],
-  ["1.1.JHR01", "LEAN-PGU-2026-K3", "Klinik Lean Pasir Gudang kohort 3", "MPCSRO", "khidmat nasihat", "2026-09-01", "2026-12-15", 240000, 60, "aktif", "C", "Bimbingan Lean 12 minggu oleh perunding bertauliah."],
-  ["1.2.JHR01", "DIGI-JB-2026", "Hab Digital PMKS Johor Bahru", "MDEC", "platform", "2026-03-15", "2026-12-31", 1500000, 400, "aktif", "G", "Pakej POS awan, e-Invois dan tempahan dalam talian bersubsidi 50%."],
-  ["1.2.JHR01", "DIGI-IP-2026", "Hab Digital PMKS Iskandar Puteri", "MDEC", "platform", "2026-04-01", "2026-12-31", 900000, 200, "aktif", "I", "Pendigitalan kedai makan, salun dan perkhidmatan profesional."],
-  ["1.2.JHR02", "AUTO-MUAR-2026", "Geran padanan automasi perabot Muar", "MIDA", "geran", "2026-04-01", "2027-03-31", 4500000, 45, "aktif", "C", "Geran padanan 50% hingga RM100,000 untuk sel automasi."],
-  ["1.3.JHR01", "DUAL-EE-2026", "Sistem Latihan Dual E&E Johor 2026", "JPK", "latihan", "2026-03-01", "2027-02-28", 6800000, 40, "aktif", "C", "Latihan 70% di syarikat, 30% di institut; elaun pelatih dibiayai bersama."],
-  ["1.4.JHR01", "AUDIT-TNG-PGU", "Audit tenaga kilang Pasir Gudang dan Tanjung Langsat", "MGTC", "khidmat nasihat", "2026-03-01", "2026-12-31", 960000, 80, "aktif", "C", "Audit tenaga bertauliah dan pelan penjimatan bersubsidi."],
-  ["1.5.JHR01", "MEKA-SAWIT-JHR", "Skim mekanisasi ladang sawit sederhana Johor", "MPOB", "pembiayaan", "2026-05-15", "2027-05-14", 12500000, 250, "aktif", "A", "Sewa beli mesin penuai dan pengangkut buah dengan subsidi kadar."],
-  ["2.1.JHR01", "HALAL-SG-2026", "Misi eksport makanan halal Johor ke Singapura", "MATRADE", "khidmat nasihat", "2026-03-01", "2026-06-30", 380000, 50, "selesai", "C", "Padanan pembeli, pensijilan dan logistik rentas sempadan."],
-  ["2.1.JHR01", "HALAL-ASEAN-2026", "Konsortium eksport halal Johor ke ASEAN", "MATRADE", "khidmat nasihat", "2026-07-01", "2027-03-31", 620000, 70, "aktif", "C", "Konsortium 70 PMKS untuk pasaran Indonesia, Vietnam dan Filipina."],
-  ["2.2.JHR01", "VENDOR-SEZ-2026", "Program pembangunan pembekal JS-SEZ", "INVESTJOHOR", "khidmat nasihat", "2026-04-01", "2027-03-31", 1800000, 100, "aktif", "C", "Audit kesediaan, pensijilan kualiti dan padanan dengan syarikat utama."],
-  ["2.4.JHR01", "LEAN-JHR-2026", "Lean dan automasi asas PMKS pembuatan Johor, kohort 1", "MPCSRO", "khidmat nasihat", "2026-03-01", "2026-12-15", 480000, 40, "aktif", "C", "Diagnostik produktiviti, bengkel lean 5 hari dan bimbingan di kilang selama 6 bulan."],
-  ["2.4.JHR01", "AUTO-JHR-2027", "Geran padanan automasi Johor 2027", "INVESTJOHOR", "geran", "2027-02-01", "2027-11-30", 2000000, 60, "dirancang", "C", "Geran padanan 50% untuk automasi stesen kerja."],
-  ["3.4.JHR01", "QE50-PBT-JHR", "QE5.0 kaunter hadapan PBT Johor", "MPCSRO", "pensijilan", "2026-02-01", "2026-12-31", 320000, 0, "aktif", null, "Penilaian, latihan dan audit pensijilan QE5.0 untuk 40 kaunter PBT."],
-  ["1.1.1", "PHC-NAS-JHR-2026", "Productivity Health Check nasional: penyampaian Johor 2026", "MPC", "diagnostik", "2026-01-15", "2026-12-31", 350000, 50, "aktif", "G", "Penilaian kesihatan produktiviti firma perkhidmatan dengan laporan cadangan."],
-  ["1.2.1", "GERAN-AI-JHR-2026", "Geran padanan automasi dan AI: agihan Johor 2026", "MIDA", "geran", "2026-02-01", "2026-12-31", 8000000, 60, "aktif", "C", "Geran padanan berasaskan penilaian kesediaan Industri4WRD."],
-  ["1.1.MLK01", "QUAL-MLK-2026", "Amalan pengurusan berkualiti pelancongan Melaka", "MPC", "latihan", "2026-04-01", "2026-12-31", 260000, 60, "aktif", "I", "Latihan dan bimbingan pengurusan untuk hotel bajet dan agensi pelancongan."],
+  ["1.1.PNG01", "PHC-PNG-2026-K1", "Productivity Health Check Perai kohort 1", "MPCNRO", "diagnostik", "2026-02-01", "2026-05-31", 210000, 60, "selesai", "C", "Diagnostik 2 hari di kilang, laporan penanda aras dan pelan tindakan 90 hari."],
+  ["1.1.PNG01", "PHC-PNG-2026-K2", "Productivity Health Check Bukit Minyak kohort 2", "MPCNRO", "diagnostik", "2026-05-15", "2026-08-31", 210000, 60, "selesai", "C", "Diagnostik dan klinik Lean untuk firma di Bukit Minyak dan Juru."],
+  ["1.1.PNG01", "LEAN-SPT-2026-K3", "Klinik Lean Seberang Perai kohort 3", "MPCNRO", "khidmat nasihat", "2026-09-01", "2026-12-15", 240000, 60, "aktif", "C", "Bimbingan Lean 12 minggu oleh perunding bertauliah."],
+  ["1.2.PNG01", "DIGI-GT-2026", "Hab Digital PMKS George Town", "MDEC", "platform", "2026-03-15", "2026-12-31", 1500000, 400, "aktif", "G", "Pakej POS awan, e-Invois dan tempahan dalam talian bersubsidi 50%."],
+  ["1.2.PNG01", "DIGI-SP-2026", "Hab Digital PMKS Seberang Perai", "MDEC", "platform", "2026-04-01", "2026-12-31", 900000, 200, "aktif", "I", "Pendigitalan kedai makan, kafe dan perkhidmatan profesional."],
+  ["1.2.PNG02", "AUTO-BL-2026", "Geran padanan automasi pintar pembekal E&E Bayan Lepas", "MIDA", "geran", "2026-04-01", "2027-03-31", 4500000, 45, "aktif", "C", "Geran padanan 50% hingga RM100,000 untuk sel automasi pintar."],
+  ["1.3.PNG01", "TEKNIK-SEMI-2026", "Latihan juruteknik semikonduktor PSDC 2026", "PSDC", "latihan", "2026-03-01", "2027-02-28", 6800000, 40, "aktif", "C", "Latihan 70% di syarikat, 30% di PSDC; elaun pelatih dibiayai bersama."],
+  ["1.4.KDH01", "AUDIT-TNG-KHTP", "Audit tenaga kilang Taman Teknologi Tinggi Kulim", "MGTC", "khidmat nasihat", "2026-03-01", "2026-12-31", 960000, 80, "aktif", "C", "Audit tenaga bertauliah dan pelan penjimatan bersubsidi."],
+  ["1.5.KDH01", "MEKA-PADI-KDH", "Skim mekanisasi dan dron padi Kedah", "KPKM", "pembiayaan", "2026-05-15", "2027-05-14", 9800000, 250, "aktif", "A", "Sewa beli jentera tanam dan dron pertanian dengan subsidi kadar."],
+  ["2.1.PNG01", "HALAL-SEL-2026", "Misi eksport makanan halal Pulau Pinang ke Thailand selatan", "MATRADE", "khidmat nasihat", "2026-03-01", "2026-06-30", 360000, 50, "selesai", "C", "Padanan pembeli, pensijilan dan logistik rentas sempadan."],
+  ["2.1.PNG01", "EKSPORT-ASEAN-PNG", "Konsortium eksport makanan Pulau Pinang ke ASEAN", "MATRADE", "khidmat nasihat", "2026-07-01", "2027-03-31", 620000, 70, "aktif", "C", "Konsortium 70 PMKS untuk pasaran Indonesia, Vietnam dan Filipina."],
+  ["2.2.PNG01", "VENDOR-MNC-PNG", "Program pembangunan pembekal syarikat multinasional Pulau Pinang", "INVESTPENANG", "khidmat nasihat", "2026-04-01", "2027-03-31", 1800000, 100, "aktif", "C", "Audit kesediaan, pensijilan kualiti dan padanan dengan syarikat multinasional."],
+  ["2.4.PNG01", "LEAN-PNG-2026", "Lean dan automasi asas PMKS pembuatan Pulau Pinang, kohort 1", "MPCNRO", "khidmat nasihat", "2026-03-01", "2026-12-15", 480000, 40, "aktif", "C", "Diagnostik produktiviti, bengkel Lean 5 hari dan bimbingan di kilang selama 6 bulan."],
+  ["2.4.PNG01", "AUTO-PNG-2027", "Geran padanan automasi Pulau Pinang 2027", "INVESTPENANG", "geran", "2027-02-01", "2027-11-30", 2000000, 60, "dirancang", "C", "Geran padanan 50% untuk automasi stesen kerja."],
+  ["3.4.PNG01", "QE50-PBT-PNG", "QE5.0 kaunter hadapan PBT Pulau Pinang", "MPCNRO", "pensijilan", "2026-02-01", "2026-12-31", 320000, 0, "aktif", null, "Penilaian, latihan dan audit pensijilan QE5.0 untuk 40 kaunter."],
+  ["2.4.PLS01", "LEAN-PLS-2026", "Lean dan pendigitalan pemproses makanan Perlis", "MPCNRO", "khidmat nasihat", "2026-04-01", "2026-12-15", 260000, 30, "aktif", "C", "Bengkel Lean, susun atur dapur pemprosesan dan pakej POS untuk PMKS makanan."],
+  ["1.1.1", "PHC-NAS-PNG-2026", "Productivity Health Check nasional: penyampaian Pulau Pinang 2026", "MPC", "diagnostik", "2026-01-15", "2026-12-31", 350000, 50, "aktif", "G", "Penilaian kesihatan produktiviti firma perkhidmatan dengan laporan cadangan."],
+  ["1.2.1", "GERAN-AI-KDH-2026", "Geran padanan automasi dan AI: agihan Kedah 2026", "MIDA", "geran", "2026-02-01", "2026-12-31", 6000000, 50, "aktif", "C", "Geran padanan berasaskan penilaian kesediaan Industri4WRD."],
+  ["1.1.KDH01", "QUAL-LGK-2026", "Amalan pengurusan berkualiti pelancongan Langkawi", "MPC", "latihan", "2026-04-01", "2026-12-31", 260000, 60, "aktif", "I", "Latihan dan bimbingan pengurusan untuk hotel bajet, resort kecil dan agensi pelancongan."],
 ];
 for (const [node, code, name, ag, del, s, e, rm, tf, stt, , desc] of P) {
-  const st = node.includes("MLK") ? "MLK" : "JHR";
+  const st = (node.match(/\.([A-Z]{3})\d+$/) || [])[1] || (code.includes("KDH") ? "KDH" : "PNG");
   put(`INSERT INTO programs(node_id,code,name,agency_code,state,delivery,description,start_date,end_date,budget_rm,target_firms,status,created_by,created_at) SELECT ${[node, code, name, ag, st, del, desc, s, e, rm, tf || null, stt].map(q).join(",")},u.id,${q(s + "T01:00:00.000Z")} FROM users u WHERE u.email = ${q((statePeople[node] || nat[node]).pm.email)} AND NOT EXISTS (SELECT 1 FROM programs WHERE code = ${q(code)});`);
 }
 put("");
 
-// Firma Johor rekaan: nama realistik, daerah, MSIC, saiz ikut definisi SME Corp.
-const DIST = { "Johor Bahru": 0.3, "Kulai": 0.1, "Batu Pahat": 0.11, "Muar": 0.12, "Kluang": 0.08, "Segamat": 0.05, "Pontian": 0.05, "Kota Tinggi": 0.07, "Tangkak": 0.07, "Mersing": 0.05 };
-const distPick = () => { let r = rnd(); for (const [d, w] of Object.entries(DIST)) { if ((r -= w) < 0) return d; } return "Johor Bahru"; };
-const PLACE = { "Johor Bahru": ["Tebrau", "Pasir Gudang", "Plentong", "Skudai", "Larkin", "Tampoi", "Permas", "Tanjung Langsat"], "Kulai": ["Senai", "Kulai", "Sedenak", "Bukit Batu"], "Batu Pahat": ["Batu Pahat", "Parit Raja", "Sri Gading", "Yong Peng"], "Muar": ["Muar", "Bakri", "Pagoh", "Parit Jawa"], "Kluang": ["Kluang", "Simpang Renggam", "Paloh"], "Segamat": ["Segamat", "Labis", "Buloh Kasap"], "Pontian": ["Pontian", "Pekan Nanas", "Benut"], "Kota Tinggi": ["Kota Tinggi", "Pengerang", "Bandar Penawar"], "Tangkak": ["Tangkak", "Sagil", "Bukit Gambir"], "Mersing": ["Mersing", "Endau", "Jemaluang"] };
+// Firma rekaan Wilayah Utara: nama realistik, daerah, MSIC, saiz ikut definisi SME Corp.
+const DISTW = {
+  PNG: { "Seberang Perai Tengah": 0.3, "Barat Daya": 0.22, "Timur Laut": 0.2, "Seberang Perai Selatan": 0.15, "Seberang Perai Utara": 0.13 },
+  KDH: { "Kulim": 0.28, "Kuala Muda": 0.25, "Kota Setar": 0.2, "Kubang Pasu": 0.12, "Langkawi": 0.05, "Yan": 0.04, "Baling": 0.03, "Pendang": 0.03 },
+  PLS: { "Perlis": 1 },
+};
+const distPick = (st = "PNG") => { let r = rnd(); for (const [d, w] of Object.entries(DISTW[st])) { if ((r -= w) < 0) return d; } return Object.keys(DISTW[st])[0]; };
+const PLACE = {
+  "Timur Laut": ["George Town", "Jelutong", "Air Itam", "Tanjung Tokong", "Gelugor"], "Barat Daya": ["Bayan Lepas", "Batu Maung", "Balik Pulau", "Teluk Kumbar"],
+  "Seberang Perai Utara": ["Butterworth", "Kepala Batas", "Tasek Gelugor", "Penaga"], "Seberang Perai Tengah": ["Perai", "Bukit Mertajam", "Bukit Minyak", "Seberang Jaya", "Juru"],
+  "Seberang Perai Selatan": ["Batu Kawan", "Nibong Tebal", "Simpang Ampat", "Sungai Jawi"],
+  "Kota Setar": ["Alor Setar", "Anak Bukit", "Kuala Kedah"], "Kuala Muda": ["Sungai Petani", "Bedong", "Gurun"], "Kulim": ["Kulim", "Padang Serai", "Lunas"],
+  "Kubang Pasu": ["Jitra", "Changlun", "Bukit Kayu Hitam"], "Langkawi": ["Kuah", "Pantai Cenang", "Padang Matsirat"], "Baling": ["Baling", "Kupang"], "Yan": ["Yan", "Guar Chempedak"],
+  "Pendang": ["Pendang"], "Pokok Sena": ["Pokok Sena"], "Padang Terap": ["Kuala Nerang"], "Sik": ["Sik"], "Bandar Baharu": ["Serdang", "Lubuk Buntar"],
+  "Perlis": ["Kangar", "Arau", "Kuala Perlis", "Padang Besar", "Chuping"],
+};
 const IND = {
-  C: [["Plastik", "22209", ["Plastik", "Polimer", "Acuan Plastik"]], ["Kejuruteraan", "25920", ["Kejuruteraan Presisi", "Kejuruteraan Logam", "Mesin dan Fabrikasi"]], ["Makanan", "10799", ["Makanan", "Kek dan Roti", "Sos dan Rempah", "Makanan Sejuk Beku"]], ["Perabot", "31001", ["Perabot", "Perabot Kayu", "Kraf Kayu"]], ["Elektronik", "26100", ["Elektronik", "Komponen Elektronik", "Teknologi PCB"]], ["Logam", "25110", ["Struktur Keluli", "Kerja Logam"]], ["Pembungkusan", "17021", ["Pembungkusan", "Kotak Beralun"]], ["Oleokimia", "20119", ["Kimia Khas", "Oleo"]]],
+  C: [["Plastik", "22209", ["Plastik", "Polimer", "Acuan Plastik"]], ["Kejuruteraan", "25920", ["Kejuruteraan Presisi", "Kejuruteraan Logam", "Mesin dan Fabrikasi"]], ["Makanan", "10799", ["Makanan", "Kek dan Roti", "Sos dan Rempah", "Makanan Sejuk Beku"]], ["Perabot", "31001", ["Perabot", "Perabot Kayu", "Kraf Kayu"]], ["Elektronik", "26100", ["Elektronik", "Komponen Elektronik", "Teknologi PCB"]], ["Logam", "25110", ["Struktur Keluli", "Kerja Logam"]], ["Pembungkusan", "17021", ["Pembungkusan", "Kotak Beralun"]], ["Oleokimia", "20119", ["Kimia Khas", "Oleo"]], ["Getah", "22191", ["Produk Getah", "Sarung Tangan", "Getah Industri"]]],
   G: [["Runcit", "47190", ["Mart", "Dagangan", "Borong Runcit"]], ["Borong", "46900", ["Pengedaran", "Bekalan Industri"]]],
   I: [["Makanan", "56101", ["Restoran", "Kafe", "Katering"]], ["Penginapan", "55101", ["Hotel", "Inap Desa", "Resort"]]],
-  A: [["Ladang", "01261", ["Ladang", "Perladangan", "Agro"]]],
+  A: [["Ladang", "01261", ["Ladang", "Perladangan", "Agro"]], ["Padi", "01120", ["Agro Padi", "Jentera Tani", "Tani"]]],
 };
 const CHN = ["Kim Hock", "Hup Seng", "Soon Lee", "Yew Huat", "Chuan", "Lian Hin", "Ah Seng"];
 const PREFIX = ["Sinar", "Mutiara", "Teguh", "Bintang", "Cahaya", "Jaya", "Harmoni", "Seri", "Indah", "Gemilang", "Mega", "Sentosa", "Kencana", "Bestari", "Murni", "Wawasan", "Perdana", "Setia", "Usaha", "Tiara", "Golden", "Everbright", "Pacific", "Southern", "Prima", "Unity", "Kim Hock", "Hup Seng", "Soon Lee", "Yew Huat", "Chuan", "Lian Hin", "Ah Seng", "Megah", "Delima", "Permata"];
 const firms = []; const usedNames = new Set(); const usedSsm = new Set();
-function makeFirm(section, i, state = "JHR") {
+function makeFirm(section, i, state = "PNG") {
   const [, msic, kinds] = pick(IND[section]);
-  const dist = state === "MLK" ? pick(["Melaka Tengah", "Alor Gajah", "Jasin"]) : distPick(), place = state === "MLK" ? pick(["Bandar Hilir", "Ayer Keroh", "Klebang", "Alor Gajah", "Jasin"]) : pick(PLACE[dist]);
+  const dist = distPick(state), place = pick(PLACE[dist]);
   let name;
   do name = `${pick(PREFIX)} ${pick(kinds)} ${rnd() < 0.5 ? place + " " : ""}${rnd() < 0.85 ? "Sdn Bhd" : "Enterprise"}`; while (usedNames.has(name));
   usedNames.add(name);
@@ -340,7 +353,7 @@ for (const [node, code, , , , s, e, , tf, stt, section] of P) {
   if (stt === "dirancang") continue;
   const n = Math.round(tf * (stt === "selesai" ? between(0.92, 1.0) : between(0.55, 0.9)));
   for (let i = 0; i < n; i++) {
-    const f = section === "C" && pool.C.length > 25 && rnd() < 0.25 ? pick(pool.C) : makeFirm(section, i, node.includes("MLK") ? "MLK" : "JHR");
+    const f = section === "C" && pool.C.length > 25 && rnd() < 0.25 ? pick(pool.C) : makeFirm(section, i, (node.match(/\.([A-Z]{3})\d+$/) || [])[1] || (code.includes("KDH") ? "KDH" : "PNG"));
     if (section === "C" && !pool.C.includes(f)) pool.C.push(f);
     const done = stt === "selesai" || (rnd() < 0.35 && e < "2027");
     const growth = done ? (rnd() < 0.82 ? between(0.03, 0.22) : between(-0.08, 0.0)) : null;
@@ -353,34 +366,33 @@ for (const [node, code, , , , s, e, , tf, stt, section] of P) {
     if (!firstProg.has(f.ssm)) firstProg.set(f.ssm, code);
   }
 }
-// Firma Melaka untuk program pelancongan (perkhidmatan)
 put("");
 
-// Lokasi dan industri firma ikut kawasan dan sasaran program (contoh Hab Digital JB hanya di daerah Johor Bahru,
-// geran automasi Muar untuk kilang perabot Muar dan Tangkak). Guna RNG berasingan supaya data lain tidak berubah.
+// Lokasi dan industri firma ikut kawasan dan sasaran program (contoh Hab Digital George Town hanya di Timur Laut,
+// geran automasi Bayan Lepas untuk pembekal E&E). Guna RNG berasingan supaya data lain tidak berubah.
 let seed3 = 20261204;
 const rnd3 = () => { seed3 = (seed3 + 0x6d2b79f5) | 0; let t = Math.imul(seed3 ^ (seed3 >>> 15), 1 | seed3); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const pick3 = (a) => a[Math.floor(rnd3() * a.length)];
 const wpick3 = (w) => { let r = rnd3() * Object.values(w).reduce((a, b) => a + b, 0); for (const [k, v] of Object.entries(w)) if ((r -= v) < 0) return k; return Object.keys(w)[0]; };
-const PLACE2 = { ...PLACE, "Melaka Tengah": ["Bandar Hilir", "Ayer Keroh", "Klebang", "Batu Berendam"], "Alor Gajah": ["Alor Gajah", "Masjid Tanah", "Durian Tunggal"], "Jasin": ["Jasin", "Merlimau", "Bemban"] };
-const PGU = ["Pasir Gudang", "Tanjung Langsat", "Permas", "Plentong", "Tebrau"];
+const PLACE2 = PLACE;
 const PROF = {
-  "PHC-JHR-2026-K1": { d: { "Johor Bahru": 0.85, "Kulai": 0.1, "Kota Tinggi": 0.05 }, jb: PGU },
-  "PHC-JHR-2026-K2": { d: { "Johor Bahru": 0.85, "Kulai": 0.1, "Kota Tinggi": 0.05 }, jb: ["Tebrau", "Plentong", "Permas", "Pasir Gudang"] },
-  "LEAN-PGU-2026-K3": { d: { "Johor Bahru": 0.9, "Kota Tinggi": 0.1 }, jb: PGU },
-  "AUDIT-TNG-PGU": { d: { "Johor Bahru": 1 }, jb: ["Pasir Gudang", "Tanjung Langsat", "Permas", "Plentong"], ind: ["Plastik", "Logam", "Oleokimia", "Kejuruteraan", "Pembungkusan"] },
-  "DIGI-JB-2026": { d: { "Johor Bahru": 1 }, jb: ["Larkin", "Tampoi", "Tebrau", "Permas", "Plentong", "Skudai"] },
-  "DIGI-IP-2026": { d: { "Johor Bahru": 1 }, jb: ["Gelang Patah", "Bukit Indah", "Nusajaya", "Skudai"] },
-  "AUTO-MUAR-2026": { d: { "Muar": 0.7, "Tangkak": 0.3 }, ind: ["Perabot"] },
-  "DUAL-EE-2026": { d: { "Kulai": 0.45, "Johor Bahru": 0.45, "Batu Pahat": 0.1 }, jb: ["Pasir Gudang", "Skudai", "Tebrau", "Tampoi"], ind: ["Elektronik", "Kejuruteraan"] },
-  "MEKA-SAWIT-JHR": { d: { "Segamat": 0.25, "Kluang": 0.25, "Kota Tinggi": 0.2, "Mersing": 0.15, "Batu Pahat": 0.08, "Muar": 0.07 } },
-  "HALAL-SG-2026": { d: { "Johor Bahru": 0.3, "Batu Pahat": 0.2, "Muar": 0.2, "Pontian": 0.15, "Kluang": 0.15 }, ind: ["Makanan"] },
-  "HALAL-ASEAN-2026": { d: { "Johor Bahru": 0.3, "Batu Pahat": 0.2, "Muar": 0.2, "Pontian": 0.15, "Kluang": 0.15 }, ind: ["Makanan"] },
-  "VENDOR-SEZ-2026": { d: { "Johor Bahru": 0.55, "Kulai": 0.25, "Kota Tinggi": 0.2 }, ind: ["Kejuruteraan", "Elektronik", "Plastik", "Logam", "Pembungkusan"] },
-  "LEAN-JHR-2026": { d: { "Johor Bahru": 0.35, "Batu Pahat": 0.2, "Muar": 0.15, "Kulai": 0.15, "Kluang": 0.1, "Pontian": 0.05 } },
-  "PHC-NAS-JHR-2026": { d: { "Johor Bahru": 0.5, "Batu Pahat": 0.15, "Muar": 0.1, "Kluang": 0.1, "Kulai": 0.1, "Segamat": 0.05 } },
-  "GERAN-AI-JHR-2026": { d: { "Johor Bahru": 0.4, "Kulai": 0.25, "Batu Pahat": 0.2, "Muar": 0.15 }, ind: ["Elektronik", "Kejuruteraan", "Plastik", "Perabot", "Makanan"] },
-  "QUAL-MLK-2026": { d: { "Melaka Tengah": 0.65, "Alor Gajah": 0.25, "Jasin": 0.1 } },
+  "PHC-PNG-2026-K1": { d: { "Seberang Perai Tengah": 0.85, "Seberang Perai Utara": 0.15 }, pl: { "Seberang Perai Tengah": ["Perai", "Juru", "Seberang Jaya"] } },
+  "PHC-PNG-2026-K2": { d: { "Seberang Perai Tengah": 0.8, "Seberang Perai Selatan": 0.2 }, pl: { "Seberang Perai Tengah": ["Bukit Minyak", "Juru", "Bukit Mertajam"] } },
+  "LEAN-SPT-2026-K3": { d: { "Seberang Perai Tengah": 0.6, "Seberang Perai Selatan": 0.25, "Seberang Perai Utara": 0.15 } },
+  "AUDIT-TNG-KHTP": { d: { "Kulim": 1 }, pl: { "Kulim": ["Kulim", "Padang Serai", "Lunas"] }, ind: ["Plastik", "Logam", "Elektronik", "Kejuruteraan", "Pembungkusan"] },
+  "DIGI-GT-2026": { d: { "Timur Laut": 1 }, pl: { "Timur Laut": ["George Town", "Jelutong", "Air Itam", "Gelugor"] } },
+  "DIGI-SP-2026": { d: { "Seberang Perai Tengah": 0.5, "Seberang Perai Utara": 0.35, "Seberang Perai Selatan": 0.15 } },
+  "AUTO-BL-2026": { d: { "Barat Daya": 0.7, "Seberang Perai Selatan": 0.3 }, pl: { "Barat Daya": ["Bayan Lepas", "Batu Maung"], "Seberang Perai Selatan": ["Batu Kawan", "Simpang Ampat"] }, ind: ["Elektronik", "Kejuruteraan", "Plastik"] },
+  "TEKNIK-SEMI-2026": { d: { "Barat Daya": 0.6, "Seberang Perai Selatan": 0.25, "Seberang Perai Tengah": 0.15 }, pl: { "Barat Daya": ["Bayan Lepas", "Batu Maung"] }, ind: ["Elektronik", "Kejuruteraan"] },
+  "MEKA-PADI-KDH": { d: { "Kota Setar": 0.3, "Yan": 0.2, "Pendang": 0.2, "Kubang Pasu": 0.15, "Pokok Sena": 0.15 }, ind: ["Padi"] },
+  "HALAL-SEL-2026": { d: { "Seberang Perai Utara": 0.3, "Seberang Perai Tengah": 0.3, "Timur Laut": 0.25, "Seberang Perai Selatan": 0.15 }, ind: ["Makanan"] },
+  "EKSPORT-ASEAN-PNG": { d: { "Seberang Perai Tengah": 0.35, "Timur Laut": 0.25, "Seberang Perai Utara": 0.25, "Barat Daya": 0.15 }, ind: ["Makanan"] },
+  "VENDOR-MNC-PNG": { d: { "Barat Daya": 0.45, "Seberang Perai Selatan": 0.3, "Seberang Perai Tengah": 0.25 }, ind: ["Kejuruteraan", "Elektronik", "Plastik", "Logam", "Pembungkusan"] },
+  "LEAN-PNG-2026": { d: { "Seberang Perai Tengah": 0.35, "Barat Daya": 0.25, "Seberang Perai Utara": 0.2, "Seberang Perai Selatan": 0.2 } },
+  "LEAN-PLS-2026": { d: { "Perlis": 1 }, ind: ["Makanan"] },
+  "PHC-NAS-PNG-2026": { d: { "Timur Laut": 0.4, "Seberang Perai Tengah": 0.3, "Barat Daya": 0.15, "Seberang Perai Utara": 0.15 } },
+  "GERAN-AI-KDH-2026": { d: { "Kulim": 0.45, "Kuala Muda": 0.35, "Kota Setar": 0.2 }, ind: ["Elektronik", "Kejuruteraan", "Plastik", "Getah", "Makanan"] },
+  "QUAL-LGK-2026": { d: { "Langkawi": 1 } },
 };
 const names2 = new Set();
 let relocated = 0;
@@ -388,7 +400,7 @@ for (const f of firms) {
   const code = firstProg.get(f.ssm), pr = code && PROF[code];
   if (!pr) { names2.add(f.name); continue; }
   const dist = wpick3(pr.d);
-  const place = dist === "Johor Bahru" && pr.jb ? pick3(pr.jb) : pick3(PLACE2[dist] || [dist]);
+  const place = pr.pl && pr.pl[dist] ? pick3(pr.pl[dist]) : pick3(PLACE2[dist] || [dist]);
   let ind = IND[f.section].find((x) => x[1] === f.msic);
   if (pr.ind && !pr.ind.includes(ind[0])) ind = pick3(IND[f.section].filter((x) => pr.ind.includes(x[0])));
   const prefix = PREFIX.filter((x) => f.name.startsWith(x + " ")).sort((a, b) => b.length - a.length)[0] || f.name.split(" ")[0];
@@ -410,35 +422,36 @@ const PRODUP = (c, thr) => `(SELECT CASE WHEN COUNT(*) = 0 THEN NULL ELSE ROUND(
 const addMonths = (d, n) => { const x = new Date(d + "T00:00:00Z"); x.setUTCMonth(x.getUTCMonth() + n); return x.toISOString().slice(0, 10); };
 // [nama, unit, jenis, arah, asas, sasaran, tarikh, capaian, cara ukur]
 const PK = {
-  "PHC-JHR-2026-K1": [["Firma melaksanakan sekurang-kurangnya 3 cadangan pelan tindakan 90 hari", "%", "outcome", "naik", 0, 70, "2026-08-31", 74, "Lawatan susulan perunding pada hari ke-90"]],
-  "PHC-JHR-2026-K2": [["Firma melaksanakan sekurang-kurangnya 3 cadangan pelan tindakan 90 hari", "%", "outcome", "naik", 0, 70, "2026-11-30", 66, "Lawatan susulan perunding pada hari ke-90"]],
-  "LEAN-PGU-2026-K3": [["Purata pengurangan masa kitaran proses terpilih", "%", "outcome", "naik", 0, 15, "2026-12-15", 11.2, "Kajian masa sebelum dan selepas di lantai kilang"]],
-  "DIGI-JB-2026": [["PMKS mengeluarkan e-Invois melalui pakej digital", "firma", "output", "naik", 0, 320, "2026-12-31", 248, "Log pengaktifan vendor POS dan e-Invois LHDN"]],
-  "DIGI-IP-2026": [["Premis menerima tempahan dalam talian", "firma", "output", "naik", 0, 160, "2026-12-31", 121, "Log platform tempahan"]],
-  "AUTO-MUAR-2026": [["Sel automasi dipasang dan beroperasi", "sel", "output", "naik", 0, 45, "2027-03-31", 18, "Lawatan pengesahan pemasangan MIDA"],
-    ["Purata pengurangan kos buruh seunit produk", "%", "outcome", "naik", 0, 20, "2027-09-30", null, "Kos buruh seunit sebelum dan 6 bulan selepas pemasangan"]],
-  "DUAL-EE-2026": [["Pelatih Sistem Latihan Dual didaftarkan", "orang", "output", "naik", 0, 400, "2026-12-31", 352, "Pendaftaran pelatih JPK"],
+  "PHC-PNG-2026-K1": [["Firma melaksanakan sekurang-kurangnya 3 cadangan pelan tindakan 90 hari", "%", "outcome", "naik", 0, 70, "2026-08-31", 74, "Lawatan susulan perunding pada hari ke-90"]],
+  "PHC-PNG-2026-K2": [["Firma melaksanakan sekurang-kurangnya 3 cadangan pelan tindakan 90 hari", "%", "outcome", "naik", 0, 70, "2026-11-30", 66, "Lawatan susulan perunding pada hari ke-90"]],
+  "LEAN-SPT-2026-K3": [["Purata pengurangan masa kitaran proses terpilih", "%", "outcome", "naik", 0, 15, "2026-12-15", 11.2, "Kajian masa sebelum dan selepas di lantai kilang"]],
+  "DIGI-GT-2026": [["PMKS mengeluarkan e-Invois melalui pakej digital", "firma", "output", "naik", 0, 320, "2026-12-31", 248, "Log pengaktifan vendor POS dan e-Invois LHDN"]],
+  "DIGI-SP-2026": [["Premis menerima tempahan dalam talian", "firma", "output", "naik", 0, 160, "2026-12-31", 121, "Log platform tempahan"]],
+  "AUTO-BL-2026": [["Sel automasi pintar dipasang dan beroperasi", "sel", "output", "naik", 0, 45, "2027-03-31", 18, "Lawatan pengesahan pemasangan MIDA"],
+    ["Purata pengurangan kadar kecacatan", "%", "outcome", "naik", 0, 30, "2027-09-30", null, "Kadar kecacatan sebelum dan 6 bulan selepas pemasangan"]],
+  "TEKNIK-SEMI-2026": [["Pelatih juruteknik didaftarkan", "orang", "output", "naik", 0, 400, "2026-12-31", 352, "Pendaftaran pelatih PSDC"],
     ["Pelatih tamat diambil bekerja oleh syarikat E&E", "%", "outcome", "naik", 0, 85, "2027-05-31", null, "Surat tawaran kerja dalam 3 bulan selepas tamat"]],
-  "AUDIT-TNG-PGU": [["Penjimatan tenaga disahkan", "MWj/tahun", "outcome", "naik", 0, 12000, "2026-12-31", 7400, "Laporan pengukuran dan pengesahan (M&V) juruaudit bertauliah"],
+  "AUDIT-TNG-KHTP": [["Penjimatan tenaga disahkan", "MWj/tahun", "outcome", "naik", 0, 12000, "2026-12-31", 7400, "Laporan pengukuran dan pengesahan (M&V) juruaudit bertauliah"],
     ["Kilang melaksanakan sekurang-kurangnya 2 langkah penjimatan", "%", "outcome", "naik", 0, 60, "2026-12-31", 48, "Lawatan susulan MGTC"]],
-  "MEKA-SAWIT-JHR": [["Mesin penuai dan pengangkut buah diserahkan", "unit", "output", "naik", 0, 250, "2027-05-14", 96, "Rekod penyerahan pembekal disahkan MPOB"],
-    ["Tempoh kelulusan permohonan", "hari", "output", "turun", 45, 21, "2026-12-31", 26, "Sistem permohonan MPOB"],
-    ["Pengurangan pekerja asing setiap 100 hektar", "%", "outcome", "naik", 0, 25, "2027-11-30", null, "Rekod pekerja ladang sebelum dan selepas mekanisasi"]],
-  "HALAL-SG-2026": [["Nilai jualan eksport dimeterai", "RM juta", "outcome", "naik", 0, 25, "2026-09-30", 27.4, "Pesanan pembelian disahkan MATRADE"],
+  "MEKA-PADI-KDH": [["Jentera tanam dan dron diserahkan", "unit", "output", "naik", 0, 250, "2027-05-14", 96, "Rekod penyerahan pembekal disahkan KPKM"],
+    ["Tempoh kelulusan permohonan", "hari", "output", "turun", 45, 21, "2026-12-31", 26, "Sistem permohonan KPKM"],
+    ["Kenaikan hasil padi sehektar", "%", "outcome", "naik", 0, 10, "2027-11-30", null, "Rekod hasil musim sebelum dan selepas mekanisasi"]],
+  "HALAL-SEL-2026": [["Nilai jualan eksport dimeterai", "RM juta", "outcome", "naik", 0, 25, "2026-09-30", 27.4, "Pesanan pembelian disahkan MATRADE"],
     ["Firma memperoleh pesanan eksport pertama", "firma", "outcome", "naik", 0, 30, "2026-09-30", 34, "Pesanan pembelian dan dokumen kastam"]],
-  "HALAL-ASEAN-2026": [["Nilai jualan eksport dimeterai", "RM juta", "outcome", "naik", 0, 40, "2027-03-31", 11.8, "Pesanan pembelian disahkan MATRADE"],
-    ["Firma lulus pensijilan halal negara destinasi", "firma", "output", "naik", 0, 50, "2027-03-31", 22, "Sijil halal BPJPH, VIETNAM dan IDCP"]],
-  "VENDOR-SEZ-2026": [["Firma tempatan disenaraikan sebagai pembekal syarikat utama", "firma", "outcome", "naik", 0, 40, "2027-03-31", 12, "Surat pendaftaran vendor syarikat utama"],
+  "EKSPORT-ASEAN-PNG": [["Nilai jualan eksport dimeterai", "RM juta", "outcome", "naik", 0, 40, "2027-03-31", 11.8, "Pesanan pembelian disahkan MATRADE"],
+    ["Firma lulus pensijilan halal negara destinasi", "firma", "output", "naik", 0, 50, "2027-03-31", 22, "Sijil halal BPJPH, Vietnam dan IDCP"]],
+  "VENDOR-MNC-PNG": [["Firma tempatan disenaraikan sebagai pembekal syarikat multinasional", "firma", "outcome", "naik", 0, 40, "2027-03-31", 12, "Surat pendaftaran vendor syarikat multinasional"],
     ["Nilai kontrak pembekal tempatan", "RM juta", "outcome", "naik", 0, 60, "2027-03-31", 14.5, "Kontrak atau pesanan pembelian"]],
-  "LEAN-JHR-2026": [["Purata kenaikan keberkesanan peralatan keseluruhan (OEE)", "mata %", "outcome", "naik", 0, 10, "2026-12-15", 8.4, "Pengukuran OEE sebelum dan selepas bimbingan"]],
-  "AUTO-JHR-2027": [["Firma menerima geran automasi", "firma", "output", "naik", 0, 60, "2027-11-30", null, "Surat tawaran geran"],
+  "LEAN-PNG-2026": [["Purata kenaikan keberkesanan peralatan keseluruhan (OEE)", "mata %", "outcome", "naik", 0, 10, "2026-12-15", 8.4, "Pengukuran OEE sebelum dan selepas bimbingan"]],
+  "AUTO-PNG-2027": [["Firma menerima geran automasi", "firma", "output", "naik", 0, 60, "2027-11-30", null, "Surat tawaran geran"],
     ["Purata kenaikan output seorang pekerja", "%", "outcome", "naik", 0, 20, "2028-05-31", null, "Output dan pekerja sebelum dan 6 bulan selepas automasi"]],
-  "QE50-PBT-JHR": [["Kaunter PBT diperakui QE5.0", "kaunter", "output", "naik", 0, 40, "2026-12-31", 31, "Sijil audit QE5.0"],
+  "QE50-PBT-PNG": [["Kaunter diperakui QE5.0", "kaunter", "output", "naik", 0, 40, "2026-12-31", 31, "Sijil audit QE5.0"],
     ["Purata masa menunggu di kaunter", "minit", "outcome", "turun", 38, 15, "2026-12-31", 19, "Sistem giliran kaunter"],
     ["Skor kepuasan pelanggan kaunter", "%", "outcome", "naik", 71, 85, "2026-12-31", 82, "Kaji selidik pelanggan selepas urusan"]],
-  "PHC-NAS-JHR-2026": [["Firma melaksanakan cadangan utama laporan PHC", "%", "outcome", "naik", 0, 60, "2026-12-31", 52, "Lawatan susulan 90 hari"]],
-  "GERAN-AI-JHR-2026": [["Nilai pelaburan automasi dan AI dijana", "RM juta", "outcome", "naik", 0, 32, "2026-12-31", 21.6, "Invois pembelian mesin dan perisian"]],
-  "QUAL-MLK-2026": [["Purata skor amalan pengurusan berkualiti", "mata (100)", "outcome", "naik", 52, 70, "2026-12-31", 63, "Penilaian kendiri disahkan jurulatih MPC"]],
+  "LEAN-PLS-2026": [["Purata pengurangan pembaziran bahan mentah", "%", "outcome", "naik", 0, 15, "2026-12-15", 9.5, "Rekod pembaziran sebelum dan selepas bimbingan"]],
+  "PHC-NAS-PNG-2026": [["Firma melaksanakan cadangan utama laporan PHC", "%", "outcome", "naik", 0, 60, "2026-12-31", 52, "Lawatan susulan 90 hari"]],
+  "GERAN-AI-KDH-2026": [["Nilai pelaburan automasi dan AI dijana", "RM juta", "outcome", "naik", 0, 24, "2026-12-31", 15.8, "Invois pembelian mesin dan perisian"]],
+  "QUAL-LGK-2026": [["Purata skor amalan pengurusan berkualiti", "mata (100)", "outcome", "naik", 52, 70, "2026-12-31", 63, "Penilaian kendiri disahkan jurulatih MPC"]],
 };
 const linkSql = (node, kind) => `(SELECT id FROM kpis WHERE node_id = ${q(node)} ORDER BY ${kind === "outcome" ? "(kind = 'outcome') DESC," : ""} is_primary DESC, sort, id LIMIT 1)`;
 let pkCount = 0;
@@ -456,9 +469,9 @@ for (const [node, code, , , , s, e, , tf, stt, section] of P) {
   });
 }
 // Data firma yang realistik belum lengkap: tinjauan selepas program belum dijawab, dan penyata kewangan belum diterima.
-put(`UPDATE participations SET post_value_added_rm = NULL, post_sales_rm = NULL, note = 'Tinjauan selepas program belum dijawab' WHERE id IN (SELECT x.id FROM participations x JOIN programs p ON p.id = x.program_id WHERE p.code = 'PHC-JHR-2026-K2' AND x.status = 'tamat' ORDER BY x.firm_id DESC LIMIT 7);`);
-put(`UPDATE participations SET base_value_added_rm = NULL, note = 'Penyata kewangan 2025 belum diterima' WHERE id IN (SELECT x.id FROM participations x JOIN programs p ON p.id = x.program_id WHERE p.code = 'HALAL-ASEAN-2026' AND x.status <> 'tarik diri' ORDER BY x.firm_id DESC LIMIT 6);`);
-put(`UPDATE participations SET base_employees = NULL, note = 'Bilangan pekerja 2025 belum disahkan' WHERE id IN (SELECT x.id FROM participations x JOIN programs p ON p.id = x.program_id WHERE p.code = 'DIGI-JB-2026' AND x.status <> 'tarik diri' ORDER BY x.firm_id DESC LIMIT 11);`);
+put(`UPDATE participations SET post_value_added_rm = NULL, post_sales_rm = NULL, note = 'Tinjauan selepas program belum dijawab' WHERE id IN (SELECT x.id FROM participations x JOIN programs p ON p.id = x.program_id WHERE p.code = 'PHC-PNG-2026-K2' AND x.status = 'tamat' ORDER BY x.firm_id DESC LIMIT 7);`);
+put(`UPDATE participations SET base_value_added_rm = NULL, note = 'Penyata kewangan 2025 belum diterima' WHERE id IN (SELECT x.id FROM participations x JOIN programs p ON p.id = x.program_id WHERE p.code = 'EKSPORT-ASEAN-PNG' AND x.status <> 'tarik diri' ORDER BY x.firm_id DESC LIMIT 6);`);
+put(`UPDATE participations SET base_employees = NULL, note = 'Bilangan pekerja 2025 belum disahkan' WHERE id IN (SELECT x.id FROM participations x JOIN programs p ON p.id = x.program_id WHERE p.code = 'DIGI-GT-2026' AND x.status <> 'tarik diri' ORDER BY x.firm_id DESC LIMIT 11);`);
 put("");
 // Sejarah log audit demo, diterbitkan daripada aktiviti demo 60 hari terakhir.
 put(`INSERT INTO audit(at,user_id,action,entity,entity_id,detail) SELECT m.at,m.by_user,'lapor bulanan','kpi',CAST(m.kpi_id AS TEXT),json_object('y',m.year,'m',m.month,'v',m.value) FROM monthly m WHERE m.at >= '2026-10-05' AND NOT EXISTS (SELECT 1 FROM audit a WHERE a.action = 'lapor bulanan' AND a.entity_id = CAST(m.kpi_id AS TEXT) AND a.at = m.at);`);
