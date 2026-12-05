@@ -2,9 +2,9 @@
    Skala jarak: 4 8 12 16 24 32 48 64. Skala taip: 13 (label) 14 (kecil) 16 (badan) 18 (lead/h3) 22-28 (h2) 28-40 (h1).
    Peraturan: teks sekunder tidak kurang 13px; sasaran tekan sekurang-kurangnya 44px. */
 :root{color-scheme:light;--page:#f3f5f9;--bg:#ffffff;--ink:#14213d;--mute:#56607a;--line:#e3e7ef;--soft:#f3f6fb;
-  --acc:#00287a;--acc2:#5a78b8;--acc3:#e5ebf6;--gbar:#d3d9e4;--up:#00287a;--down:#c8102e;--down-ink:#c8102e;
-  --y:#ffd21a;--y-soft:#fff4c2;--red:#c8102e;--ok:#1d7a4a;--warn:#9a6a00;--bad:#c8102e;
-  --t1:#00287a;--t2:#c8102e;--t3:#9a7400;
+  --acc:#003da5;--acc2:#29a9e1;--acc3:#e3f3fb;--gbar:#d3d9e4;--up:#003da5;--down:#d7141a;--down-ink:#d7141a;
+  --y:#ffd100;--y-soft:#fff3b8;--red:#d7141a;--ok:#1d7a4a;--warn:#9a6a00;--bad:#d7141a;
+  --t1:#003da5;--t2:#d7141a;--t3:#9a7400;
   --r-card:20px;--r-in:14px;--r-ctl:10px;--shadow:0 1px 2px rgba(0,30,80,.05),0 10px 30px rgba(0,30,80,.07);
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;
   --t-label:13px;--t-sm:14px;--t-body:16px;--t-lead:18px;
@@ -643,7 +643,7 @@ tr.qprow>td{background:var(--soft);border-top:0}
 .tbl.nodist .fm.inl{margin:0;flex-wrap:wrap}.tbl.nodist select{width:auto;min-width:12em}
 
 /* Navigasi dua tona: jalur tiga warna, bar atas biru tua (jenama, carian, loceng, akaun), bar bawah cerah dengan ikon */
-:root{--nav-bg:#00287a;--nav-ink:#fff;--nav-mute:rgba(255,255,255,.78);--nav-sub:#f4f6fb}
+:root{--nav-bg:#003da5;--nav-ink:#fff;--nav-mute:rgba(255,255,255,.78);--nav-sub:#f4f6fb}
 nav{background:var(--nav-sub);background-image:linear-gradient(90deg,var(--red) 0 33.3%,var(--nav-bg) 33.3% 66.6%,var(--y) 66.6%);background-size:100% 5px;background-repeat:no-repeat;padding-top:5px;border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgba(0,20,60,.06)}
 nav .nt{background:var(--nav-bg);color:var(--nav-ink)}
 nav .top{min-height:72px}
@@ -656,8 +656,8 @@ nav .nt .si{background:var(--nav-ink)}
 nav .nt .srch kbd{background:rgba(255,255,255,.16);border-color:transparent;color:var(--nav-ink)}
 nav .nt .bell>summary{color:var(--nav-ink);position:relative}
 nav .nt .bell .ni{width:24px;height:24px}
-nav .nt .bell .cnt{position:absolute;top:4px;right:2px;margin:0;background:#fff;color:#00287a;min-width:18px;text-align:center;border-radius:9px;padding:0 5px}
-nav .nt .av{background:#fff;color:#00287a}
+nav .nt .bell .cnt{position:absolute;top:4px;right:2px;margin:0;background:#fff;color:#003da5;min-width:18px;text-align:center;border-radius:9px;padding:0 5px}
+nav .nt .av{background:#fff;color:#003da5}
 nav .nt .who2 b{color:var(--nav-ink)}nav .nt .who2 small{color:var(--nav-mute)}
 nav .nt .user .ni{width:18px;height:18px;color:var(--nav-mute)}
 nav .nt a:focus-visible,nav .nt summary:focus-visible{outline:2px solid var(--y);outline-offset:2px}
@@ -669,7 +669,7 @@ nav .main>a:hover .ni,nav .main>details>summary:hover .ni{color:var(--acc)}
 nav .main>a[aria-current=page],nav .main>details>summary[aria-current]{color:var(--acc);font-weight:800;border-bottom-color:var(--acc)}
 nav .main>a[aria-current=page] .ni,nav .main>details>summary[aria-current] .ni{color:var(--acc)}
 nav .main .car{font-size:11px;margin-left:0}
-nav .main .cnt.kk{background:var(--y);color:#00287a;font-weight:800}
+nav .main .cnt.kk{background:var(--y);color:#003da5;font-weight:800}
 @media (max-width:900px){nav .nt .si{background:var(--nav-ink)}}
 @media (max-width:640px){nav .top{min-height:60px}nav .main{gap:0 22px}nav .nt .brand b{font-size:17px}}
 nav .main .car{display:inline-flex}nav .main .car .ni{width:16px;height:16px;color:currentColor}
@@ -677,7 +677,7 @@ nav details.dd[open]>summary .car .ni{transform:rotate(180deg)}
 nav .nt .brand{white-space:nowrap}
 @media (max-width:640px){nav .nt .brand small{font-size:12px}nav .nt .user .ni{display:none}}
 /* Garis daerah terpilih dilukis semula di atas semua daerah supaya tidak ditutup oleh daerah jiran */
-svg.map .dzsel{fill:none;stroke:#00287a;stroke-width:3.5;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
+svg.map .dzsel{fill:none;stroke:#003da5;stroke-width:3.5;stroke-linejoin:round;vector-effect:non-scaling-stroke;pointer-events:none}
 svg.map .dzsel.halo{stroke:#fff;stroke-width:8}
 svg.map .dz.on{stroke:var(--bg);stroke-width:1.2}
 /* Halaman peta: tajuk ringkas supaya seluruh peta negeri muat dalam skrin */
@@ -872,12 +872,12 @@ tr.saved>td{animation:savedBg 1.8s ease-out}tr.saved>td:first-child{animation:sa
 @media (max-width:760px){.sk-f{grid-template-columns:1fr 1fr}.sk-b{grid-template-columns:1fr}}
 
 svg.map .dz{transition:fill .35s ease,fill-opacity .35s ease,stroke-width .15s}
-svg.map .dz.k0{fill:#c8102e;fill-opacity:.85}svg.map .dz.k1{fill:#e8a317;fill-opacity:.8}svg.map .dz.k2{fill:#6fbf8b;fill-opacity:.85}svg.map .dz.k3{fill:#1d7a4a;fill-opacity:.9}
+svg.map .dz.k0{fill:#d7141a;fill-opacity:.85}svg.map .dz.k1{fill:#e8a317;fill-opacity:.8}svg.map .dz.k2{fill:#6fbf8b;fill-opacity:.85}svg.map .dz.k3{fill:#1d7a4a;fill-opacity:.9}
 svg.map .dz.kx{fill:#c9cfdb;fill-opacity:.55}
 .leg.kleg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.leg.kleg span{width:100%}
 .leg.kleg i{display:inline-block;width:14px;height:14px;border-radius:4px}.leg.kleg small{margin-right:8px}
-.leg i.k0{background:#c8102e}.leg i.k1{background:#e8a317}.leg i.k2{background:#6fbf8b}.leg i.k3{background:#1d7a4a}.leg i.kx{background:#c9cfdb}
-td.kv{font-weight:700}td.kv.k0{color:#c8102e}td.kv.k1{color:#9a6a00}td.kv.k2,td.kv.k3{color:var(--ok)}td.kv.k-1{color:var(--mute)}
+.leg i.k0{background:#d7141a}.leg i.k1{background:#e8a317}.leg i.k2{background:#6fbf8b}.leg i.k3{background:#1d7a4a}.leg i.kx{background:#c9cfdb}
+td.kv{font-weight:700}td.kv.k0{color:#d7141a}td.kv.k1{color:#9a6a00}td.kv.k2,td.kv.k3{color:var(--ok)}td.kv.k-1{color:var(--mute)}
 .mapl{position:relative}
 .mtip{position:absolute;z-index:5;pointer-events:none;background:var(--bg);border-radius:12px;padding:12px 14px;min-width:210px;box-shadow:0 12px 32px rgba(0,20,60,.2),0 0 0 1px rgba(0,20,60,.06);animation:tIn .15s ease-out}
 .mtip b{display:block;font-size:15px;margin-bottom:6px}
@@ -904,7 +904,7 @@ nav.pn .links>a:hover,nav.pn .links>details>summary:hover,nav.pn .links>details[
 nav.pn .links>a[aria-current=page],nav.pn .links>details>summary[aria-current]{background:#fff;color:var(--pill);font-weight:700}
 nav.pn .links .ni{width:18px;height:18px;flex:none;color:currentColor;opacity:.9}
 nav.pn .links .car .ni{width:14px;height:14px}nav.pn .links .car{margin-left:-2px}
-nav.pn .links .cnt.kk{background:#ffd21a;color:var(--pill);margin-left:2px}
+nav.pn .links .cnt.kk{background:#ffd100;color:var(--pill);margin-left:2px}
 nav.pn details.dd>div{top:calc(100% + 16px);border:0;border-radius:14px;box-shadow:0 18px 40px rgba(11,21,40,.22),0 0 0 1px rgba(11,21,40,.06);color:var(--ink);overflow:hidden}
 nav.pn .srch>summary{display:flex;align-items:center;gap:8px;min-width:0;height:38px;min-height:0;padding:0 8px 0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);font-size:14px}
 nav.pn .srch>summary:hover,nav.pn .srch[open]>summary{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}
@@ -914,11 +914,11 @@ nav.pn .srch kbd{background:rgba(255,255,255,.1);border:0;color:rgba(255,255,255
 nav.pn .bell>summary{position:relative;display:flex;align-items:center;justify-content:center;width:38px;height:38px;min-width:0;min-height:0;border-radius:50%;color:#fff;margin-left:4px}
 nav.pn .bell>summary:hover,nav.pn .bell[open]>summary{background:rgba(255,255,255,.08)}
 nav.pn .bell .ni{width:20px;height:20px}
-nav.pn .bell .cnt{position:absolute;top:2px;right:0;margin:0;background:#c8102e;color:#fff;min-width:17px;height:17px;line-height:17px;text-align:center;border-radius:9px;padding:0 4px;font-size:11px;box-shadow:0 0 0 2px var(--pill)}
+nav.pn .bell .cnt{position:absolute;top:2px;right:0;margin:0;background:#d7141a;color:#fff;min-width:17px;height:17px;line-height:17px;text-align:center;border-radius:9px;padding:0 4px;font-size:11px;box-shadow:0 0 0 2px var(--pill)}
 nav.pn .user>summary{padding:0;min-height:0;margin-left:2px}
 nav.pn .av{width:34px;height:34px;background:#fff;color:var(--pill);font-size:14px;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
 nav.pn .user>summary:hover .av,nav.pn .user[open] .av{box-shadow:0 0 0 3px rgba(255,255,255,.35)}
-nav.pn a:focus-visible,nav.pn summary:focus-visible{outline:2px solid #ffd21a;outline-offset:2px}
+nav.pn a:focus-visible,nav.pn summary:focus-visible{outline:2px solid #ffd100;outline-offset:2px}
 @media (max-width:1180px){nav.pn .srch .sl,nav.pn .srch kbd{display:none}nav.pn .srch>summary{width:38px;padding:0;justify-content:center;border:0;background:none}}
 @media (max-width:1040px){nav.pn .links .lb{display:none}nav.pn .links>a,nav.pn .links>details>summary{padding:0 11px}nav.pn .links>a[aria-current=page] .lb{display:inline}}
 @media (max-width:640px){
@@ -996,7 +996,7 @@ nav.pn.hid{transform:translateY(-110%)}
 @media (prefers-reduced-motion:reduce){nav.pn,nav.pn *{transition:none!important}}
 
 /* ===== Inisiatif: bar alat satu baris, cip status, baris lebih bersih, paparan jadual ===== */
-.pg.ok .bar i{background:#1f8a4c}.pg.warn .bar i{background:#c98a00}.pg.bad .bar i{background:#c8102e}
+.pg.ok .bar i{background:#1f8a4c}.pg.warn .bar i{background:#c98a00}.pg.bad .bar i{background:#d7141a}
 .isec{margin-top:var(--s5)}
 .myline{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 var(--s4);padding:10px 14px;border-radius:12px;background:var(--acc3);font-size:14px}
 .myline .ml{font-weight:700;color:var(--acc)}.myline a{text-decoration:none}.myline .st{font-size:13px}
@@ -1050,7 +1050,7 @@ details.more>div button:hover{background:var(--soft)}
 .tline{display:flex;flex-direction:column;gap:5px;min-width:12em}
 .tline .tb{position:relative;display:block;height:6px;border-radius:6px;background:#eef1f6}
 .tline .tb i{display:block;height:100%;border-radius:6px;background:#9fb3d1}
-.tline.done .tb i{background:#1f8a4c}.tline.late .tb i{background:#c8102e}
+.tline.done .tb i{background:#1f8a4c}.tline.late .tb i{background:#d7141a}
 .tline .tb u{position:absolute;top:-4px;width:2px;height:14px;background:var(--ink);border-radius:2px;margin-left:-1px}
 .tline small{font-size:12px;color:var(--mute);white-space:nowrap}
 .tline em{font-style:normal;font-weight:700;color:var(--ink)}.tline em.ok{color:#1f6b3d}.tline em.bad{color:#a50d26}
@@ -1115,7 +1115,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#2563eb;box-sh
 .pf.bad b{color:#a50d26}.pf.bad span{color:#7a2a36}
 .pf.key{background:linear-gradient(140deg,#13306e 0%,#0b1528 100%);box-shadow:0 1px 2px rgba(15,23,42,.08),0 14px 28px -12px rgba(11,21,40,.55)}
 .pf.key b,.pf.key b .u{color:#fff}.pf.key span{color:rgba(255,255,255,.72)}
-.pf.key .ring .rt{stroke:rgba(255,255,255,.18)}.pf.key .ring .rv{stroke:#ffd21a}
+.pf.key .ring .rt{stroke:rgba(255,255,255,.18)}.pf.key .ring .rv{stroke:#ffd100}
 .pf .ring .rt{stroke:rgba(15,23,42,.1)}
 /* kad ringkasan memenuhi ruang barisnya: lebar sama rata, tiada ruang kosong di kanan */
 .psf{flex:1 1 560px;flex-wrap:nowrap;align-items:stretch}
@@ -1144,3 +1144,11 @@ td.kv{display:table-cell}
 .acts .ids .msdone{margin-left:auto;color:var(--acc);font-weight:700;text-decoration:none;font-size:13px}
 .acts .ids .msdone:hover{text-decoration:underline}
 .dfoot .note b{color:var(--ink)}
+
+/* ===== Tema NRO: warna negeri Pulau Pinang, Kedah dan Perlis ===== */
+:root{--pill:#0a1c44;--pp:#29a9e1;--pp2:#ffc72c;--kd:#d7141a;--kd2:#00843d;--pl:#ffd100;--pl2:#003da5;--ok:#00843d;--t1:#003da5;--t2:#d7141a;--t3:#00843d;
+  --nro-strip:linear-gradient(90deg,var(--pp) 0 16.66%,var(--pp2) 16.66% 33.33%,var(--kd) 33.33% 50%,var(--kd2) 50% 66.66%,var(--pl) 66.66% 83.33%,var(--pl2) 83.33%)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:5px;background:var(--nro-strip);z-index:20;pointer-events:none}
+nav.pn .pill{box-shadow:inset 0 -3px 0 var(--pp),0 12px 32px -8px rgba(10,28,68,.45),0 4px 10px rgba(10,28,68,.12)}
+nav.pn .brand b{background:linear-gradient(90deg,#fff 0 55%,var(--pl) 55%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.login .nro-sub{margin:6px 0 0;font-weight:700;font-size:15px;color:var(--pl2);padding-left:10px;border-left:4px solid var(--kd)}

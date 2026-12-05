@@ -229,8 +229,8 @@ async function showLogin() {
         ${[...groups].map(([g, list]) => `<h4 style="margin:16px 0 6px">${esc(g)}</h4>${list.map((a) => `<a class="btn" style="width:100%;justify-content:flex-start;text-align:left;margin-bottom:6px" href="/auth/demo?email=${encodeURIComponent(a.email)}"><span><b>${esc(a.name)}</b> <span class="org">${esc(a.org)}</span><br><span class="note">${esc(a.label)}</span></span></a>`).join("")}`).join("")}</div>`;
     }
   }
-  view.innerHTML = `<div class="login"><h1>MPC · Sistem Pemantauan</h1>
-    <p class="lead">Pemantauan kemajuan teras, agenda dan sub-inisiatif oleh PM dan APM.</p>
+  view.innerHTML = `<div class="login"><h1>Sistem Pemantauan NRO</h1><p class="nro-sub">Kajian Kerangka dan Pelan Hala Tuju Nasional 2035 · Pulau Pinang · Kedah · Perlis</p>
+    <p class="lead">Pemantauan kemajuan teras, agenda dan sub-inisiatif oleh PM dan APM, Pejabat Wilayah Utara (NRO), MPC.</p>
     ${DEMO ? `<p class="note">Dalam sistem sebenar, pegawai log masuk dengan akaun Microsoft 365 agensi masing-masing.</p>`
       : `<a class="btn pri" href="/auth/login">${MS_ICON}<span>Log masuk dengan akaun Microsoft agensi anda</span></a>
     <p class="note">Hanya pegawai yang telah dijemput oleh Sekretariat MPC boleh log masuk. Guna e-mel rasmi agensi anda (Microsoft 365).</p>`}${dev}</div>`;
@@ -289,7 +289,7 @@ function renderNav(h) {
   // Navigasi "pulau terapung": satu baris berbentuk pil di tengah atas halaman.
   const L = (t) => `<span class="lb">${t}</span>`;
   navEl.className = "pn";
-  navEl.innerHTML = `<div class="pill"><a class="brand" href="#/" title="MPC · Sistem Pemantauan"><b>MPC</b><small>Sistem Pemantauan</small></a><span class="sep" aria-hidden="true"></span>
+  navEl.innerHTML = `<div class="pill"><a class="brand" href="#/" title="Sistem Pemantauan NRO"><b>NRO</b><small>Sistem Pemantauan</small></a><span class="sep" aria-hidden="true"></span>
     <div class="links"><a href="#/"${cur("/")} title="Utama">${nic("home")}${L("Utama")}</a><a href="#/pantau"${cur("/pantau") || (h.startsWith("/s/") ? ' aria-current="page"' : "")} title="Inisiatif">${nic("target")}${L("Inisiatif")}</a>
     <a href="#/program"${/^\/(program|firma|peta|p\/)/.test(h) ? ' aria-current="page"' : ""} title="Program">${nic("layers")}${L("Program")}</a><a href="#/milestone"${cur("/milestone")} title="Milestone">${nic("flag")}${L("Milestone")}</a>
     ${mine ? `<a href="#/saya"${cur("/saya")} title="Kemas Kini">${nic("clip")}${L("Kemas Kini")}<span class="cnt kk" id="mineN" hidden></span></a>` : ""}
