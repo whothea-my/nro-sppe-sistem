@@ -133,13 +133,13 @@ npx wrangler secret put DEMO_CODE
 npx wrangler deploy
 ```
 
-Arahan ini membina `worker/dist/index.js`, memuat naik Worker `nro-sppe`, menyambung D1 dan menetapkan jadual peringatan harian (9 pagi waktu Malaysia).
+Arahan ini membina `worker/dist/index.js`, memuat naik Worker `nro-sppe-mpb-sistem`, menyambung D1 dan menetapkan jadual peringatan harian (9 pagi waktu Malaysia).
 
-Pada akhir output, anda akan nampak alamat seperti `https://nro-sppe.pemantauan.workers.dev`. Jika alamat itu **berbeza** daripada `APP_URL` dalam `wrangler.toml`, betulkan `APP_URL` dan jalankan `npx wrangler deploy` sekali lagi.
+Pada akhir output, anda akan nampak alamat seperti `https://nro-sppe-mpb-sistem.pemantauan.workers.dev`. Jika alamat itu **berbeza** daripada `APP_URL` dalam `wrangler.toml`, betulkan `APP_URL` dan jalankan `npx wrangler deploy` sekali lagi.
 
 ### Langkah 7: Uji
 
-1. Buka `https://nro-sppe.pemantauan.workers.dev`.
+1. Buka `https://nro-sppe-mpb-sistem.pemantauan.workers.dev`.
 2. Masukkan `DEMO_CODE`. Senarai akaun demo akan dipaparkan.
 3. Semak perkara ini:
 
@@ -232,7 +232,7 @@ npx wrangler d1 execute nro-sppe-prod --remote --file=import.sql
 ### Langkah 12: Log masuk Microsoft dan e-mel
 
 1. Minta ICT MPC daftarkan aplikasi Microsoft Entra seperti dalam `README-SETUP.md` (Langkah 4), dengan **Redirect URI**:
-   `https://nro-sppe.pemantauan.workers.dev/auth/callback`
+   `https://nro-sppe-mpb-sistem.pemantauan.workers.dev/auth/callback`
 2. Dalam `wrangler.toml`, **buang** baris `DEMO_LOGIN = "1"` dan tambah:
 
 ```toml
@@ -267,7 +267,7 @@ npx wrangler deploy
 | Mahu | Arahan |
 |---|---|
 | Deploy selepas ubah kod | `npx wrangler deploy` |
-| Lihat log Worker secara langsung | `npx wrangler tail nro-sppe` |
+| Lihat log Worker secara langsung | `npx wrangler tail nro-sppe-mpb-sistem` |
 | Uji di komputer sendiri (data demo dalam pelayar) | `npm run dev` kemudian buka `http://localhost:8788` |
 | Jana semula data demo | `node dev/build-pilot.mjs` |
 | Jana semula fail untuk D1 Console (tampal tanpa wrangler) | `node dev/build-console.mjs` → folder `d1-console/` |

@@ -1,4 +1,4 @@
 data/import/
 worker/dist/
-node_modules/
+node_modules
 srv.log

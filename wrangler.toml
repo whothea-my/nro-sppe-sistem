@@ -1,5 +1,5 @@
 # Konfigurasi Cloudflare Worker untuk sistem NRO. Lihat PANDUAN-NRO.md.
-name = "nro-sppe"
+name = "nro-sppe-mpb-sistem"
 main = "worker/dist/index.js"
 compatibility_date = "2025-01-01"
 no_bundle = true
@@ -17,7 +17,7 @@ database_name = "nro-sppe"
 database_id = "GANTI-DENGAN-ID-D1-ANDA"   # Langkah 3: salin dari output `wrangler d1 create nro-sppe`
 
 [vars]
-APP_URL = "https://nro-sppe.pemantauan.workers.dev"   # alamat Worker (subdomain akaun: pemantauan)
+APP_URL = "https://nro-sppe-mpb-sistem.pemantauan.workers.dev"   # alamat Worker (subdomain akaun: pemantauan)
 ADMIN_EMAILS = "GANTI@mpc.gov.my"                           # Langkah 1: e-mel Sekretariat nasional, dipisah koma
 DEMO_LOGIN = "1"                                            # "1" = mod demo (data rekaan). Buang baris ini bila guna data sebenar.
 # Rahsia (JANGAN tulis di sini): SESSION_SECRET, CRON_KEY, DEMO_CODE -> `npx wrangler secret put NAMA`
