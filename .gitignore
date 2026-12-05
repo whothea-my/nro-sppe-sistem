@@ -1,0 +1,4 @@
+data/import/
+worker/dist/
+node_modules/
+srv.log

@@ -1,0 +1,78 @@
+code,name,short,parent,kind,state,website
+JPM,Jabatan Perdana Menteri,JPM,,kementerian,,www.jpm.gov.my
+KE,Kementerian Ekonomi,KE,,kementerian,,www.ekonomi.gov.my
+MOF,Kementerian Kewangan,MOF,,kementerian,,www.mof.gov.my
+MITI,"Kementerian Pelaburan, Perdagangan dan Industri",MITI,,kementerian,,www.miti.gov.my
+KESUMA,Kementerian Sumber Manusia,KESUMA,,kementerian,,www.mohr.gov.my
+KUSKOP,Kementerian Pembangunan Usahawan dan Koperasi,KUSKOP,,kementerian,,www.kuskop.gov.my
+MOSTI,"Kementerian Sains, Teknologi dan Inovasi",MOSTI,,kementerian,,www.mosti.gov.my
+KD,Kementerian Digital,KD,,kementerian,,www.digital.gov.my
+KKOM,Kementerian Komunikasi,KKOM,,kementerian,,www.komunikasi.gov.my
+MOT,Kementerian Pengangkutan,MOT,,kementerian,,www.mot.gov.my
+KPKM,Kementerian Pertanian dan Keterjaminan Makanan,KPKM,,kementerian,,www.kpkm.gov.my
+KPK,Kementerian Perladangan dan Komoditi,KPK,,kementerian,,www.kpk.gov.my
+PETRA,Kementerian Peralihan Tenaga dan Transformasi Air,PETRA,,kementerian,,www.petra.gov.my
+NRES,Kementerian Sumber Asli dan Kelestarian Alam,NRES,,kementerian,,www.nres.gov.my
+KPT,Kementerian Pendidikan Tinggi,KPT,,kementerian,,www.mohe.gov.my
+KPKT,Kementerian Perumahan dan Kerajaan Tempatan,KPKT,,kementerian,,www.kpkt.gov.my
+KPDN,Kementerian Perdagangan Dalam Negeri dan Kos Sara Hidup,KPDN,,kementerian,,www.kpdn.gov.my
+KDN,Kementerian Dalam Negeri,KDN,,kementerian,,www.moha.gov.my
+MPC,Perbadanan Produktiviti Malaysia,MPC,MITI,agensi,,www.mpc.gov.my
+PEMUDAH,Pasukan Petugas Khas Pemudahcara Perniagaan,PEMUDAH,JPM,badan,,www.pemudah.gov.my
+MIDA,Lembaga Pembangunan Pelaburan Malaysia,MIDA,MITI,agensi,,www.mida.gov.my
+MATRADE,Perbadanan Pembangunan Perdagangan Luar Malaysia,MATRADE,MITI,agensi,,www.matrade.gov.my
+SIRIM,SIRIM Berhad,SIRIM,MITI,agensi,,www.sirim.my
+HDC,Perbadanan Pembangunan Industri Halal,HDC,MITI,agensi,,www.hdcglobal.com
+SMECORP,Perbadanan Perusahaan Kecil dan Sederhana Malaysia,SME Corp,KUSKOP,agensi,,www.smecorp.gov.my
+MDEC,Perbadanan Ekonomi Digital Malaysia,MDEC,KD,agensi,,www.mdec.my
+MCMC,Suruhanjaya Komunikasi dan Multimedia Malaysia,MCMC,KKOM,agensi,,www.mcmc.gov.my
+HRDCORP,Perbadanan Pembangunan Sumber Manusia Berhad,HRD Corp,KESUMA,agensi,,www.hrdcorp.gov.my
+TALENTCORP,Talent Corporation Malaysia Berhad,TalentCorp,KESUMA,agensi,,www.talentcorp.com.my
+JPK,Jabatan Pembangunan Kemahiran,JPK,KESUMA,agensi,,www.dsd.gov.my
+MQA,Agensi Kelayakan Malaysia,MQA,KPT,agensi,,www.mqa.gov.my
+MIGHT,Malaysian Industry-Government Group for High Technology,MIGHT,MOSTI,agensi,,www.might.org.my
+MRANTI,Malaysian Research Accelerator for Technology and Innovation,MRANTI,MOSTI,agensi,,www.mranti.my
+CRADLE,Cradle Fund Sdn Bhd,Cradle,MOSTI,agensi,,www.cradle.com.my
+CREST,"Collaborative Research in Engineering, Science and Technology",CREST,MOSTI,agensi,,www.crest.my
+ST,Suruhanjaya Tenaga,ST,PETRA,agensi,,www.st.gov.my
+MGTC,Malaysian Green Technology and Climate Change Corporation,MGTC,NRES,agensi,,www.mgtc.gov.my
+DOSM,Jabatan Perangkaan Malaysia,DOSM,KE,agensi,,www.dosm.gov.my
+BNM,Bank Negara Malaysia,BNM,MOF,agensi,,www.bnm.gov.my
+SJPP,Syarikat Jaminan Pembiayaan Perniagaan Berhad,SJPP,MOF,agensi,,www.sjpp.com.my
+CGC,Credit Guarantee Corporation Malaysia Berhad,CGC,BNM,agensi,,www.cgc.com.my
+BPMB,Bank Pembangunan Malaysia Berhad,BPMB,MOF,agensi,,www.bpmb.com.my
+KHAZANAH,Khazanah Nasional Berhad,Khazanah,MOF,agensi,,www.khazanah.com.my
+JKDM,Jabatan Kastam Diraja Malaysia,JKDM,MOF,agensi,,www.customs.gov.my
+SSM,Suruhanjaya Syarikat Malaysia,SSM,KPDN,agensi,,www.ssm.com.my
+MYCC,Suruhanjaya Persaingan Malaysia,MyCC,KPDN,agensi,,www.mycc.gov.my
+MAMPU,Unit Pemodenan Tadbiran dan Perancangan Pengurusan Malaysia,MAMPU,JPM,agensi,,www.mampu.gov.my
+JPA,Jabatan Perkhidmatan Awam,JPA,JPM,agensi,,www.jpa.gov.my
+JAKIM,Jabatan Kemajuan Islam Malaysia,JAKIM,JPM,agensi,,www.islam.gov.my
+SPRM,Suruhanjaya Pencegahan Rasuah Malaysia,SPRM,JPM,agensi,,www.sprm.gov.my
+KEHAKIMAN,Pejabat Ketua Pendaftar Mahkamah Persekutuan Malaysia,PKPMP,,badan,,www.kehakiman.gov.my
+JIM,Jabatan Insolvensi Malaysia,MdI,JPM,agensi,,www.mdi.gov.my
+MARDI,Institut Penyelidikan dan Kemajuan Pertanian Malaysia,MARDI,KPKM,agensi,,www.mardi.gov.my
+MPOB,Lembaga Minyak Sawit Malaysia,MPOB,KPK,agensi,,www.mpob.gov.my
+LGM,Lembaga Getah Malaysia,LGM,KPK,agensi,,www.lgm.gov.my
+UPENJ,Unit Perancang Ekonomi Negeri Johor,UPEN Johor,,negeri,JHR,www.johor.gov.my
+INVESTJOHOR,Invest Johor,Invest Johor,UPENJ,negeri,JHR,www.investjohor.gov.my
+JCORP,Johor Corporation,JCorp,,negeri,JHR,www.jcorp.com.my
+IRDA,Pihak Berkuasa Wilayah Pembangunan Iskandar,IRDA,,negeri,JHR,www.irda.com.my
+PERKESO,Pertubuhan Keselamatan Sosial,PERKESO,KESUMA,agensi,,https://www.perkeso.gov.my
+MPCSRO,Perbadanan Produktiviti Malaysia Pejabat Wilayah Selatan,MPC SRO,MPC,agensi,JHR,https://www.mpc.gov.my
+MBJB,Majlis Bandaraya Johor Bahru,MBJB,UPENJ,pbt,JHR,https://www.mbjb.gov.my
+MBIP,Majlis Bandaraya Iskandar Puteri,MBIP,UPENJ,pbt,JHR,https://www.mbip.gov.my
+MBPG,Majlis Bandaraya Pasir Gudang,MBPG,UPENJ,pbt,JHR,https://www.mbpg.gov.my
+MPBP,Majlis Perbandaran Batu Pahat,MPBP,UPENJ,pbt,JHR,https://www.mpbp.gov.my
+MPM,Majlis Perbandaran Muar,MPM,UPENJ,pbt,JHR,https://www.mpm.gov.my
+MPK,Majlis Perbandaran Kluang,MPK,UPENJ,pbt,JHR,https://www.mpk.gov.my
+MPKU,Majlis Perbandaran Kulai,MPKu,UPENJ,pbt,JHR,https://www.mpkulai.gov.my
+MPS,Majlis Perbandaran Segamat,MPS,UPENJ,pbt,JHR,https://www.mps.gov.my
+MPPN,Majlis Perbandaran Pengerang,MPPn,UPENJ,pbt,JHR,
+MDKT,Majlis Daerah Kota Tinggi,MDKT,UPENJ,pbt,JHR,https://www.mdkt.gov.my
+MDMS,Majlis Daerah Mersing,MDMersing,UPENJ,pbt,JHR,https://www.mdmersing.gov.my
+MDPN,Majlis Daerah Pontian,MDP,UPENJ,pbt,JHR,https://www.mdpontian.gov.my
+MDTK,Majlis Daerah Tangkak,MDT,UPENJ,pbt,JHR,https://www.mdtangkak.gov.my
+MDSR,Majlis Daerah Simpang Renggam,MDSR,UPENJ,pbt,JHR,https://www.mdsr.gov.my
+MDYP,Majlis Daerah Yong Peng,MDYP,UPENJ,pbt,JHR,https://www.mdyongpeng.gov.my
+MDLB,Majlis Daerah Labis,MDL,UPENJ,pbt,JHR,https://www.mdlabis.gov.my

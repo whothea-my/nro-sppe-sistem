@@ -1,0 +1,67 @@
+node,name,lead,partners,kpi,unit,type,kind,t2030,t2035,source,direction
+1.1.4,"Pensijilan amalan pengurusan berkualiti (MS ISO 9001, Anugerah Kualiti) untuk PMKS",MPC,SIRIM;SMECORP,Bilangan PMKS memperoleh pensijilan sistem pengurusan kualiti,firma,kiraan,output,3000,8000,Rekod pensijilan SIRIM QAS dan badan pensijilan bertauliah,naik
+1.1.5,Pelan Tindakan Produktiviti bagi 12 sektor keutamaan dengan sasaran dan pemilik sektor,MPC,MITI;KE,Bilangan pelan tindakan sektor dilaksanakan dengan KPI dipantau,pelan,kiraan,output,12,15,Laporan Produktiviti Malaysia (MPC),naik
+1.1.8,Pengamal Produktiviti Bertauliah (Certified Productivity Practitioner) untuk firma dan agensi,MPC,HRDCORP;JPK,Bilangan pengamal produktiviti bertauliah,orang,kiraan,output,2500,6000,Daftar pensijilan MPC,naik
+1.1.9,Peningkatan produktiviti koperasi dan perusahaan sosial,KUSKOP,MPC;SMECORP,Bilangan koperasi melaksanakan program peningkatan produktiviti,koperasi,kiraan,output,1500,4000,Suruhanjaya Koperasi Malaysia,naik
+1.1.10,Kumpulan Inovasi dan Kreatif (KIK) sektor swasta dengan penjimatan kos disahkan,MPC,SMECORP,Bilangan projek KIK sektor swasta dengan penjimatan disahkan,projek,kiraan,output,4000,10000,Pangkalan data KIK MPC,naik
+1.1.11,"Pengurusan rantaian bekalan dan inventori PMKS (gudang, ramalan permintaan, kawalan stok)",MPC,MITI;SMECORP,Bilangan PMKS melaksanakan sistem pengurusan inventori,firma,kiraan,output,2000,5000,Laporan program MPC dan SME Corp,naik
+1.2.4,Pengkomputeran awan dan kawalan keselamatan siber asas untuk PMKS,KD,MDEC;MCMC,Bilangan PMKS menerima guna perkhidmatan awan dan kawalan siber asas,firma,kiraan,output,20000,50000,MDEC dan CyberSecurity Malaysia,naik
+1.2.6,Kilang pintar Industri4WRD: penilaian kesediaan dan intervensi bersasar,MITI,MIDA;MPC,Bilangan firma menyiapkan penilaian kesediaan Industri4WRD,firma,kiraan,output,3000,6000,MITI (Industri4WRD RA),naik
+1.2.7,Pembayaran digital dan e-dagang untuk peniaga mikro,KD,MDEC;BNM;KUSKOP,Peratus perusahaan mikro menerima pembayaran digital,%,kadar,outcome,80,95,Kaji selidik BNM dan DOSM,naik
+1.2.8,"Kotak pasir kawal selia untuk teknologi baharu (AI, dron, fintech, robotik)",MOSTI,MRANTI;BNM,Bilangan teknologi diuji dalam kotak pasir kawal selia,teknologi,kiraan,output,120,300,MRANTI (NTIS),naik
+1.3.4,Kemas kini program pengajian dengan kemahiran digital dan hijau dalam Kerangka Kelayakan Malaysia,KPT,MQA;JPK,Bilangan program pengajian dikemas kini dengan kemahiran digital dan hijau,program,kiraan,output,800,2000,MQA,naik
+1.3.5,Penempatan graduan dalam pekerjaan berkemahiran dan berupah tinggi,KESUMA,TALENTCORP;PERKESO,Bilangan graduan ditempatkan dalam pekerjaan berkemahiran,orang,kiraan,outcome,60000,150000,PERKESO (MYFutureJobs),naik
+1.3.6,Akaun latihan individu dan pembelajaran sepanjang hayat,KESUMA,HRDCORP;KPT,Bilangan pekerja menggunakan akaun latihan individu,orang,kiraan,output,300000,800000,HRD Corp,naik
+1.3.7,"Penyertaan wanita dalam tenaga kerja (kerja fleksibel, jagaan kanak-kanak di tempat kerja)",KESUMA,TALENTCORP,Kadar penyertaan tenaga buruh wanita,%,kadar,outcome,60,62,DOSM (Survei Tenaga Buruh),naik
+1.3.8,Reka bentuk semula kerja dan susun atur kerja fleksibel untuk produktiviti,KESUMA,MPC;TALENTCORP,Bilangan majikan melaksanakan susun atur kerja fleksibel,majikan,kiraan,output,5000,12000,Jabatan Tenaga Kerja,naik
+1.3.10,Kemahiran pengurusan dan kepimpinan penyelia barisan hadapan,MPC,HRDCORP,Bilangan penyelia barisan hadapan dilatih,orang,kiraan,output,40000,100000,MPC dan HRD Corp,naik
+1.3.11,Pengiktirafan pencapaian terdahulu (PPT) untuk pekerja berpengalaman,JPK,MQA;KESUMA,Bilangan pekerja memperoleh sijil melalui pengiktirafan pengalaman,orang,kiraan,outcome,50000,120000,JPK,naik
+1.4.2,"Pensijilan bangunan dan premis industri hijau (GBI, MyHIJAU)",MGTC,NRES;SIRIM,Bilangan premis industri disijilkan hijau,premis,kiraan,output,1500,4000,MGTC,naik
+1.4.4,Pelaporan kelestarian (ESG) mudah untuk PMKS dalam rantaian bekalan,MITI,SMECORP;BNM,Bilangan PMKS menghasilkan laporan ESG asas,firma,kiraan,output,10000,30000,MITI (i-ESG),naik
+1.4.5,Kecekapan air industri dan kitar semula air sisa,PETRA,ST,Bilangan premis industri melaksanakan kitar semula air,premis,kiraan,output,600,1500,PETRA,naik
+1.4.6,Pembiayaan hijau melalui Skim Pembiayaan Teknologi Hijau,NRES,MGTC;BNM,Nilai pembiayaan hijau diluluskan untuk firma,RM juta,kiraan,output,5000,12000,MGTC (GTFS),naik
+1.4.7,"Kesinambungan perniagaan PMKS terhadap bencana dan gangguan (banjir, bekalan)",NRES,SMECORP;MPC,Bilangan PMKS mempunyai pelan kesinambungan perniagaan,firma,kiraan,output,8000,20000,SME Corp,naik
+1.4.8,Pengukuran dan pelaporan pelepasan karbon firma untuk pasaran karbon domestik,NRES,MGTC,Bilangan firma mengukur dan melaporkan pelepasan karbon,firma,kiraan,output,3000,10000,NRES,naik
+1.5.5,Mekanisasi sebagai ganti pekerja asing dalam sektor perladangan dan pembinaan,KPK,MPOB;LGM,Bilangan ladang dan tapak bina menerima guna mekanisasi,premis,kiraan,output,2000,5000,MPOB dan CIDB,naik
+1.5.6,Laluan kerjaya TVET ke kelayakan teknologi lebih tinggi,KPT,JPK,Bilangan lepasan TVET melanjutkan ke diploma dan ijazah teknologi,orang,kiraan,outcome,40000,100000,KPT,naik
+1.5.7,Perlindungan sosial dan pemformalan pekerja ekonomi gig,KESUMA,PERKESO,Bilangan pekerja gig berdaftar perlindungan sosial,orang,kiraan,outcome,500000,900000,PERKESO,naik
+1.5.8,"Latihan semula pekerja sektor perkhidmatan bernilai rendah (runcit, makanan)",KESUMA,HRDCORP;KPDN,Bilangan pekerja sektor perkhidmatan dilatih semula,orang,kiraan,output,100000,250000,HRD Corp,naik
+1.5.9,Pemantauan pasaran buruh masa nyata dan ramalan permintaan kemahiran,KESUMA,DOSM;TALENTCORP,Bilangan laporan permintaan kemahiran sektor diterbitkan,laporan,kiraan,output,40,90,ILMIA dan DOSM,naik
+1.5.10,Insentif majikan untuk kenaikan upah selaras peningkatan produktiviti,KESUMA,MOF;MPC,Bilangan majikan melaksanakan kenaikan upah berasaskan produktiviti,majikan,kiraan,outcome,3000,8000,KESUMA,naik
+1.5.11,Mobiliti pekerja antara sektor dan wilayah (bantuan pemindahan),KESUMA,PERKESO,Bilangan pekerja dipadankan ke pekerjaan di wilayah lain,orang,kiraan,outcome,30000,80000,PERKESO (MYFutureJobs),naik
+2.1.2,"Pengantarabangsaan PMKS (misi perdagangan, pameran, pejabat pemasaran luar negara)",MATRADE,SMECORP;MITI,Bilangan PMKS baharu mengeksport,firma,kiraan,outcome,3000,7000,MATRADE,naik
+2.1.5,"Pemanfaatan perjanjian perdagangan bebas (RCEP, CPTPP) melalui khidmat nasihat sijil asal",MITI,MATRADE;JKDM,Bilangan PMKS menggunakan keutamaan tarif FTA,firma,kiraan,outcome,4000,9000,MITI (ePCO),naik
+2.1.6,Pembiayaan dan insurans eksport untuk PMKS,MOF,BPMB;MATRADE,Nilai pembiayaan eksport diluluskan untuk PMKS,RM juta,kiraan,output,3000,8000,EXIM Bank dan BPMB,naik
+2.1.7,Penjenamaan dan reka bentuk produk Malaysia untuk pasaran antarabangsa,MATRADE,SMECORP;SIRIM,Bilangan jenama PMKS didaftarkan di pasaran luar negara,jenama,kiraan,output,1500,4000,MATRADE,naik
+2.1.10,Penggabungan dan pengambilalihan PMKS untuk mencapai skala,MITI,SMECORP;SSM,Bilangan penggabungan PMKS difasilitasi,urus niaga,kiraan,output,200,500,SME Corp,naik
+2.2.5,"Pensijilan kualiti pembekal tempatan ke standard global (IATF 16949, AS9100, ISO 13485)",SIRIM,MIDA;MIGHT,Bilangan pembekal tempatan memperoleh pensijilan industri global,firma,kiraan,outcome,800,2000,SIRIM QAS,naik
+2.2.6,Kandungan tempatan dalam projek pelaburan langsung asing dan infrastruktur,MITI,MIDA,Peratus kandungan tempatan dalam projek FDI terpilih,%,kadar,outcome,40,50,MIDA,naik
+2.3.3,Penghiliran mineral dan nadir bumi (pemprosesan tempatan),NRES,MIDA;MIGHT,Nilai pelaburan penghiliran mineral diluluskan,RM juta,kiraan,output,10000,25000,MIDA,naik
+2.3.5,Penghiliran petrokimia dan bahan kimia khusus,MITI,MIDA,Nilai eksport bahan kimia khusus setahun,RM bilion,kadar,outcome,30,45,DOSM (statistik perdagangan),naik
+2.3.6,Industri aeroangkasa dan MRO bernilai tinggi,MITI,MIGHT;MIDA,Hasil industri aeroangkasa setahun,RM bilion,kadar,outcome,25,35,MIGHT (Aerospace Industry Blueprint),naik
+2.3.7,Penghiliran agromakanan dan pemprosesan makanan bernilai tambah,KPKM,MARDI;SMECORP,Bilangan produk makanan diproses baharu dikomersialkan,produk,kiraan,output,2000,5000,MARDI dan FAMA,naik
+2.3.8,Industri farmaseutikal dan peranti perubatan tempatan,MITI,MIDA;SIRIM,Nilai eksport peranti perubatan setahun,RM bilion,kadar,outcome,40,55,MDA dan DOSM,naik
+2.3.9,"Industri kandungan kreatif dan digital (animasi, permainan, IP)",KKOM,MDEC,Nilai eksport kandungan kreatif digital setahun,RM juta,kadar,outcome,3000,5000,MDEC,naik
+2.4.5,"Penyelesaian digital teras untuk PMKS perkhidmatan (POS, tempahan, inventori)",KD,MDEC;SMECORP,Bilangan PMKS perkhidmatan menerima guna penyelesaian digital teras,firma,kiraan,output,40000,100000,MDEC,naik
+2.4.6,Pusat Kecemerlangan Teknologi di institusi TVET untuk khidmat PMKS,KPT,JPK;MPC,Bilangan PMKS dibantu pusat kecemerlangan TVET,firma,kiraan,output,3000,8000,KPT,naik
+2.4.9,"Pertukaran amalan terbaik antara firma (lawatan penanda aras, firma model)",MPC,SMECORP,Bilangan firma menyertai lawatan penanda aras,firma,kiraan,output,5000,12000,MPC,naik
+2.5.4,Dana teroka peringkat awal untuk syarikat teknologi mendalam,MOSTI,CRADLE;KHAZANAH,Bilangan syarikat teknologi mendalam dibiayai,syarikat,kiraan,output,300,800,Cradle,naik
+2.5.6,Standard dan metrologi untuk teknologi baharu,SIRIM,MOSTI,Bilangan Standard Malaysia baharu untuk teknologi baharu,standard,kiraan,output,150,350,Jabatan Standard Malaysia,naik
+2.5.7,Ujian dan pensijilan produk inovasi tempatan di makmal bertauliah,SIRIM,MOSTI;MIGHT,Bilangan produk inovasi tempatan diuji dan disijilkan,produk,kiraan,output,2500,6000,SIRIM,naik
+2.5.9,Pendaftaran paten dan pengkomersialan harta intelek PMKS,KPDN,MOSTI,Bilangan permohonan paten oleh pemohon Malaysia,paten,kiraan,output,7000,16000,MyIPO,naik
+3.1.6,Pendaftaran perniagaan dan syarikat digital sepenuhnya,KPDN,SSM,Peratus pendaftaran perniagaan diselesaikan dalam talian dalam 1 hari,%,kadar,outcome,90,98,SSM,naik
+3.1.8,"Penyelarasan pelesenan persekutuan dan negeri (satu lesen, satu pemeriksaan)",PEMUDAH,KPKT;JPM,Bilangan lesen dan permit digabung atau dimansuhkan,lesen,kiraan,output,300,600,PEMUDAH,naik
+3.1.11,Pemeriksaan bersepadu berasaskan risiko oleh agensi penguat kuasa,PEMUDAH,KESUMA,Peratus pemeriksaan agensi dibuat berasaskan risiko,%,kadar,outcome,70,90,PEMUDAH,naik
+3.1.13,Pemansuhan dan pindaan undang-undang serta peraturan lapuk,JPM,PEMUDAH,Bilangan undang-undang dan peraturan lapuk dimansuhkan atau dipinda,peraturan,kiraan,output,200,400,Bahagian Hal Ehwal Undang-undang,naik
+3.1.14,Neutraliti persaingan dalam perolehan kerajaan dan GLC,MYCC,MOF;KHAZANAH,Bilangan kajian pasaran dan semakan neutraliti persaingan diselesaikan,kajian,kiraan,output,30,60,MyCC,naik
+3.1.19,Piagam pelanggan perniagaan dengan tempoh kelulusan berjamin,PEMUDAH,MAMPU,Peratus kelulusan perniagaan dibuat dalam tempoh piagam,%,kadar,outcome,90,97,MAMPU,naik
+3.2.4,"Pembiayaan PMKS melalui pasaran modal alternatif (ECF, P2P, LEAP)",MOF,BNM;CRADLE,Nilai pembiayaan PMKS melalui pasaran modal alternatif,RM juta,kiraan,output,8000,20000,Suruhanjaya Sekuriti,naik
+3.2.7,Literasi kewangan dan pengurusan aliran tunai PMKS,BNM,SMECORP;CGC,Bilangan PMKS menghadiri program literasi kewangan,firma,kiraan,output,30000,80000,BNM dan AKPK,naik
+3.2.10,Pembiayaan mikro bersasar untuk usahawan mikro produktif,KUSKOP,BNM,Nilai pembiayaan mikro disalurkan,RM juta,kiraan,output,6000,15000,KUSKOP (TEKUN dan Amanah Ikhtiar),naik
+3.3.7,Bekalan air industri yang berdaya tahan,PETRA,KPKT,Peratus kawasan perindustrian dengan margin rizab bekalan air sekurang-kurangnya 15%,%,kadar,outcome,80,95,SPAN,naik
+3.3.8,Pusat data dan infrastruktur pengkomputeran awan berdaulat,KD,MDEC;MIDA,Kapasiti pusat data beroperasi,MW,kadar,outcome,2500,4000,MDEC dan MIDA,naik
+3.3.9,Pemindahan kargo darat dari jalan raya ke rel,MOT,KE,Peratus kargo darat diangkut melalui rel,%,kadar,outcome,10,15,MOT,naik
+3.4.7,Belanjawan berasaskan hasil dan penilaian prestasi agensi,MOF,JPA;KE,Peratus agensi persekutuan menggunakan belanjawan berasaskan hasil,%,kadar,outcome,80,100,MOF,naik
+3.5.5,Data terbuka kerajaan dan penerbitan statistik tepat masa,KD,DOSM;MAMPU,Bilangan set data kerajaan diterbitkan secara terbuka,set data,kiraan,output,10000,20000,data.gov.my,naik
+3.5.7,Perlindungan pemberi maklumat dan saluran aduan salah laku perniagaan,JPM,SPRM,Peratus aduan salah laku diselesaikan dalam 90 hari,%,kadar,outcome,85,95,SPRM,naik
+3.5.8,Majlis Produktiviti Negara untuk kesinambungan dasar produktiviti,KE,MPC;JPM,Bilangan keputusan Majlis Produktiviti Negara dilaksanakan,keputusan,kiraan,output,40,90,Kementerian Ekonomi,naik
