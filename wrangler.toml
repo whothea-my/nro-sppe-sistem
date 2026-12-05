@@ -14,7 +14,7 @@ crons = ["0 1 * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "nro-sppe"
-database_id = "GANTI-DENGAN-ID-D1-ANDA"   # Langkah 3: salin dari output `wrangler d1 create nro-sppe`
+database_id = "3ef793ee-f5b5-440a-9f50-e8cef270950a"
 
 [vars]
 APP_URL = "https://nro-sppe-mpb-sistem.pemantauan.workers.dev"   # alamat Worker (subdomain akaun: pemantauan)
