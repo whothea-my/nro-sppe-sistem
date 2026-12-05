@@ -1152,3 +1152,32 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:5px;backgroun
 nav.pn .pill{box-shadow:inset 0 -3px 0 var(--pp),0 12px 32px -8px rgba(10,28,68,.45),0 4px 10px rgba(10,28,68,.12)}
 nav.pn .brand b{background:linear-gradient(90deg,#fff 0 55%,var(--pl) 55%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .login .nro-sub{margin:6px 0 0;font-weight:700;font-size:15px;color:var(--pl2);padding-left:10px;border-left:4px solid var(--kd)}
+
+/* ===== butiran kawasan, carta saiz firma, angka boleh ditekan ===== */
+.s-mikro{background:#29a9e1}.s-kecil{background:#00843d}.s-sederhana{background:#ffc72c}.s-besar{background:#003da5}
+.s-tiada{background:repeating-linear-gradient(45deg,#cfd5df 0 4px,#e7ebf1 4px 8px)}
+.szb{margin:10px 0 6px}.szh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.szbar{display:flex;height:18px;border-radius:9px;overflow:hidden;background:var(--soft)}.szbar i{display:block;height:100%}
+.szbar.sm{height:10px;border-radius:5px}
+.szleg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.szk{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.szk i{width:10px;height:10px;border-radius:3px;display:inline-block}.szk small{color:var(--mute)}
+button.szk{cursor:pointer}button.szk:hover{border-color:var(--acc);background:var(--acc3)}
+.pf.pfl{font:inherit;text-align:left;cursor:pointer;text-decoration:none;color:inherit;transition:transform .12s,box-shadow .12s}
+.pf.pfl:hover{transform:translateY(-2px);box-shadow:0 0 0 2px var(--acc2),var(--shadow)}
+.pfgo{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--acc);margin-top:4px}
+.pf.key .pfgo{color:var(--pl)}
+.mtot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--acc3);border-left:5px solid var(--kd)}
+.mtot>a:not(.btn){color:var(--ink);text-decoration:none;border-bottom:1px dashed var(--acc2)}.mtot>a:not(.btn):hover{color:var(--acc)}
+.mtot .btn{margin-left:auto}
+.mfigs a.fg{text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:10px;transition:border-color .12s,background .12s}
+.mfigs a.fg:hover{border-color:var(--acc);background:var(--acc3)}.mfigs a.fg span{color:var(--acc);font-weight:600}
+.agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px}@media (max-width:900px){.agrid{grid-template-columns:1fr}}
+.drw-tr{margin:0 0 6px;font-size:13px}
+.psz{max-width:640px}
+.mailb{white-space:pre-wrap;font-family:inherit;font-size:13px;line-height:1.5;background:var(--soft);padding:10px 12px;border-radius:8px;margin:6px 0 0;max-width:720px}
+.mselh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mside .mfigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mside .mfigs .fg{display:flex;flex-direction:column;gap:2px;padding:8px 10px;min-height:0;border-radius:10px;background:var(--soft);box-shadow:none}
+.mside .mfigs .fg b{order:0;font-size:22px;line-height:1.1}.mside .mfigs .fg span{order:1;font-size:12px;line-height:1.3}
+.drw-tr{padding-right:44px}

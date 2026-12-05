@@ -291,7 +291,7 @@ function renderNav(h) {
   navEl.className = "pn";
   navEl.innerHTML = `<div class="pill"><a class="brand" href="#/" title="Sistem Pemantauan NRO"><b>NRO</b><small>Sistem Pemantauan</small></a><span class="sep" aria-hidden="true"></span>
     <div class="links"><a href="#/"${cur("/")} title="Utama">${nic("home")}${L("Utama")}</a><a href="#/pantau"${cur("/pantau") || (h.startsWith("/s/") ? ' aria-current="page"' : "")} title="Inisiatif">${nic("target")}${L("Inisiatif")}</a>
-    <a href="#/program"${/^\/(program|firma|peta|p\/)/.test(h) ? ' aria-current="page"' : ""} title="Program">${nic("layers")}${L("Program")}</a><a href="#/milestone"${cur("/milestone")} title="Milestone">${nic("flag")}${L("Milestone")}</a>
+    <a href="#/program"${/^\/(program|firma|peta|kawasan|p\/)/.test(h) ? ' aria-current="page"' : ""} title="Program">${nic("layers")}${L("Program")}</a><a href="#/milestone"${cur("/milestone")} title="Milestone">${nic("flag")}${L("Milestone")}</a>
     ${mine ? `<a href="#/saya"${cur("/saya")} title="Kemas Kini">${nic("clip")}${L("Kemas Kini")}<span class="cnt kk" id="mineN" hidden></span></a>` : ""}
     ${dd(nic("gear") + L("Pentadbiran"), adm)}</div><span class="sep" aria-hidden="true"></span>
     <details class="dd srch" id="srch"><summary aria-label="Cari"><span class="si" aria-hidden="true"></span><span class="sl">Cari</span><kbd>Ctrl K</kbd></summary>
@@ -332,6 +332,7 @@ async function route() {
     else if ((m = h.match(/^\/p\/(\d+)$/))) await programPage(Number(m[1]));
     else if (h === "/program") await programsPage();
     else if (h === "/peta") await mapPage();
+    else if ((m = h.match(/^\/kawasan\/([A-Z]{3})(?:\/([^/]+))?(?:\/(ringkas|program|firma|sertai))?$/))) await areaPage(m[1], m[2] ? decodeURIComponent(m[2]) : null, m[3]);
     else if (h === "/milestone") await milestonePage();
     else if (h === "/saya") await myPage();
     else if (h === "/aktiviti") await activityPage();
@@ -358,7 +359,8 @@ const unitize2 = (v) => String(v).replace(/^RM\s/, '<small class="u">RM</small>'
 function pstrip({ crumb = "", code = "", title, sub = "", figs = [], tabs = "" }) {
   return `<div class="pstrip">${crumb ? `<div class="crumb">${crumb}</div>` : ""}
     <div class="psrow"><div class="pst">${code ? `<span class="pcode">${code}</span>` : ""}<h1>${title}</h1>${sub ? `<p class="note">${sub}</p>` : ""}</div>
-      ${figs.length ? `<div class="psf">${figs.map(([v, l, tone, vz]) => `<div class="pf ${tone || ""}${vz ? " hasviz" : ""}">${vz && vz.ring != null ? ringSvg(vz.ring, tone) : ""}<div class="pft"><b>${unitize2(v)}</b><span>${l}</span>${vz && vz.spark ? sparkMini(vz.spark) : ""}</div></div>`).join("")}</div>` : ""}</div>
+      ${figs.length ? `<div class="psf">${figs.map(([v, l, tone, vz, go]) => { const inner = `${vz && vz.ring != null ? ringSvg(vz.ring, tone) : ""}<div class="pft"><b>${unitize2(v)}</b><span>${l}</span>${vz && vz.spark ? sparkMini(vz.spark) : ""}${go ? `<i class="pfgo">${go.label || "Lihat butiran"} →</i>` : ""}</div>`, c = `pf ${tone || ""}${vz ? " hasviz" : ""}${go ? " pfl" : ""}`;
+        return go && go.tab ? `<button type="button" class="${c}" data-act="ptab" data-key="${go.key}" data-k="${go.tab}">${inner}</button>` : go && go.href ? `<a class="${c}" href="${go.href}">${inner}</a>` : `<div class="${c}">${inner}</div>`; }).join("")}</div>` : ""}</div>
     ${tabs}</div>`;
 }
 
@@ -468,7 +470,7 @@ window.addEventListener("hashchange", () => { window.scrollTo(0, 0); route(); })
 
 // ---------- loceng notifikasi ----------
 let NOTIF = null, NOTIF_AT = 0;
-const NK = { ulasan: "Ulasan", balas: "Balasan", update: "Update", milestone: "Milestone", lantik: "Pelantikan", tarikh: "Tarikh akhir", ringkasan: "Ringkasan" };
+const NK = { ulasan: "Ulasan", balas: "Balasan", update: "Update", milestone: "Milestone", lantik: "Pelantikan", tarikh: "Tarikh akhir", ringkasan: "Ringkasan", lancar: "Dilancarkan", tangguh: "Ditangguh" };
 async function bellInit() {
   const n = document.getElementById("bellN"), bell = document.getElementById("bell");
   if (!n || !bell) return;
@@ -1431,7 +1433,7 @@ async function programPage(pid) {
         [`${fmt(s.improved)} / ${fmt(s.measured)}`, "firma produktiviti meningkat", "", s.measured ? { ring: ratio(s.improved, s.measured) } : null],
         [rmFmt(p.budget_rm), "bajet" + (p.budget_rm && s.firms ? " · " + rmFmt(p.budget_rm / s.firms) + "/firma" : "")]],
       tabs: tb.html })}
-    ${tpanel("prog", "ring", tb.cur, `${p.description ? `<p>${esc(p.description)}</p>` : ""}${sizes ? `<p class="note">Saiz: ${esc(sizes)} · Bumiputera ${fmt(s.bumiputera)}</p>` : ""}${secPkpi(d, can)}`)}
+    ${tpanel("prog", "ring", tb.cur, `${p.description ? `<p>${esc(p.description)}</p>` : ""}${sizes ? `<div class="psz">${sizeBar(Object.fromEntries(SZK.map((k) => [k, s.bySize[k === "tiada" ? "—" : k] || 0])), { act: "pSz", title: "Profil saiz firma peserta" })}<p class="note">Bumiputera ${fmt(s.bumiputera)} firma.</p></div>` : ""}${secPkpi(d, can)}`)}
     ${tpanel("prog", "firma", tb.cur, `
     <section class="sec"><h2>Firma peserta</h2>
     ${can ? `<details class="rolebox" ${d.participants.length ? "" : "open"}><summary><b>+ Tambah firma peserta</b></summary>
@@ -1441,7 +1443,7 @@ async function programPage(pid) {
     ${d.participants.some((x) => x.gaps.length) ? `<p class="note"><span class="st bad">${d.participants.filter((x) => x.gaps.length).length} firma</span> datanya belum lengkap. Perubahan produktiviti hanya boleh dikira bila data asas dan data selepas program lengkap.</p>` : ""}
     ${d.participants.length ? `<div class="fitbox" data-min="300"><table class="tbl"><thead><tr><th>Firma</th><th>Saiz</th><th>Status</th><th class="n">Produktiviti sebelum (RM/pekerja)</th><th class="n">Selepas</th><th class="n">Perubahan</th>${can ? "<th></th>" : ""}</tr></thead><tbody>
       ${d.participants.map((x) => { const a = x.base_employees ? x.base_value_added_rm / x.base_employees : null, b = x.post_employees ? x.post_value_added_rm / x.post_employees : null;
-        return `<tr><td><b>${esc(x.firm_name)}</b><div class="note">SSM ${esc(x.ssm_no)} · ${esc(x.firm_state || "")}${x.district ? " " + esc(x.district) : ""}${x.msic_section ? " · MSIC " + esc(x.msic_section) : ""}</div>${x.gaps.length ? `<div class="gap">Belum lengkap: ${esc(x.gaps.join(", "))}</div>` : ""}</td>
+        return `<tr data-sz="${x.size || "tiada"}"><td><button type="button" class="lnk fbtn" data-act="firmDrw" data-f="${x.firm_id}" title="Buka profil firma"><b>${esc(x.firm_name)}</b></button><div class="note">SSM ${esc(x.ssm_no)} · ${esc(x.firm_state || "")}${x.district ? " " + esc(x.district) : ""}${x.msic_section ? " · MSIC " + esc(x.msic_section) : ""}</div>${x.gaps.length ? `<div class="gap">Belum lengkap: ${esc(x.gaps.join(", "))}</div>` : ""}</td>
         <td>${esc(SIZE[x.size] || "–")}</td><td>${esc(x.status)}</td><td class="n">${a == null || x.base_value_added_rm == null ? "–" : fmt(a)}${x.base_year ? ` <span class="note">(${x.base_year})</span>` : ""}</td>
         <td class="n">${b == null || x.post_value_added_rm == null ? "–" : fmt(b)}${x.post_year ? ` <span class="note">(${x.post_year})</span>` : ""}</td><td class="n">${chg(x.prod_change)}</td>
         ${can ? `<td><button class="btn sm" data-act="editPart" data-x="${x.id}">Ubah</button></td>` : ""}</tr>
@@ -1461,6 +1463,10 @@ async function programPage(pid) {
   ACT.putProg = (frm, btn) => busy(btn, async () => { const o = formObj(frm); if (node.state) o.state = node.state; await api("PUT", `/program/${pid}`, o); toast("Program disimpan."); await again(); });
   ACT.delProg = (b) => busy(b, async () => { if (!sure(b, "padam program")) return; await api("DELETE", `/program/${pid}`); toast("Program dipadam."); location.hash = "#/s/" + p.node_id; });
   ACT.editPart = (b) => { const r = document.getElementById("pe" + b.dataset.x); r.hidden = !r.hidden; };
+  ACT.firmDrw = (b) => firmDrawer(Number(b.dataset.f), `<a href="#/program">Program</a> › <a href="#/p/${p.id}">${esc(p.code)}</a>`);
+  // Tekan saiz dalam carta: buka tab firma dan tunjuk firma bersaiz itu sahaja.
+  ACT.pSz = (b) => { showTab("prog", "firma"); view.querySelectorAll("tr[data-sz]").forEach((tr) => { tr.hidden = tr.dataset.sz !== b.dataset.v; });
+    toast(`Menunjukkan firma ${SZL[b.dataset.v].toLowerCase()} sahaja. Tekan tab sekali lagi untuk semua.`); };
   ACT.addPkpi = (frm, btn) => busy(btn, async () => { await api("POST", `/program/${pid}/kpis`, formObj(frm)); toast("KPI program ditambah."); await again(); });
   ACT.putPkpi = (frm, btn) => busy(btn, async () => { await api("PUT", `/pkpi/${frm.dataset.k}`, formObj(frm)); toast("KPI disimpan."); await again(); });
   ACT.actPkpi = (frm, btn) => busy(btn, async () => { await api("PUT", `/pkpi/${frm.dataset.k}`, { ...formObj(frm), only_actual: 1 }); toast("Capaian dikemas kini."); await again(); });
@@ -1598,6 +1604,94 @@ async function mapPage() {
   if (avail.length) loadMap(avail);
 }
 
+// ---------- profil saiz firma (carta bar bertindan) ----------
+const SZK = ["mikro", "kecil", "sederhana", "besar", "tiada"];
+const SZL = { mikro: "Mikro", kecil: "Kecil", sederhana: "Sederhana", besar: "Besar", tiada: "Tiada maklumat" };
+// sz = { mikro: n, kecil: n, ... }. act = nama tindakan bila saiz ditekan (contoh tapis senarai firma), atau kosong.
+function sizeBar(sz, { act = "", title = "Profil saiz firma", compact = false } = {}) {
+  const tot = SZK.reduce((a, k) => a + (sz[k] || 0), 0);
+  if (!tot) return compact ? "" : `<p class="note">Tiada firma.</p>`;
+  const pc = (k) => Math.round(((sz[k] || 0) / tot) * 1000) / 10;
+  const bar = `<div class="szbar${compact ? " sm" : ""}" role="img" aria-label="${SZK.filter((k) => sz[k]).map((k) => `${SZL[k]} ${sz[k]}`).join(", ")}">${SZK.filter((k) => sz[k]).map((k) => `<i class="s-${k}" style="width:${pc(k)}%" title="${SZL[k]}: ${fmt(sz[k])} (${pc(k)}%)"></i>`).join("")}</div>`;
+  if (compact) return bar;
+  return `<div class="szb">${title ? `<div class="szh"><b>${title}</b><span class="note">${fmt(tot)} firma</span></div>` : ""}${bar}
+    <div class="szleg">${SZK.filter((k) => sz[k] || k !== "tiada").map((k) => { const inner = `<i class="s-${k}"></i>${SZL[k]} <b>${fmt(sz[k] || 0)}</b> <small>${pc(k)}%</small>`;
+      return act && sz[k] ? `<button type="button" class="szk" data-act="${act}" data-v="${k}" title="Lihat firma ${SZL[k].toLowerCase()}">${inner}</button>` : `<span class="szk">${inner}</span>`; }).join("")}</div>
+    ${sz.tiada ? `<p class="note">${fmt(sz.tiada)} firma belum ada maklumat saiz (jualan atau pekerja belum diisi).</p>` : ""}</div>`;
+}
+const chgTxt = (v) => (v == null ? `<span class="mute">–</span>` : `<b class="${v >= 0 ? "up" : "dn"}">${v > 0 ? "+" : ""}${fmt(v, 1)}%</b>`);
+
+// ---------- butiran kawasan: satu negeri atau satu daerah (dari peta) ----------
+// Jejak: Peta › Negeri › Daerah › (program / firma / penyertaan) › profil firma.
+const AREA = { sz: "", q: "", prog: "" };
+let AREA_SZ_NEXT = null;
+async function areaPage(st, dist, tab) {
+  const r = await api("GET", "/area/" + st + (dist ? "/" + encodeURIComponent(dist) : ""));
+  const base = "#/kawasan/" + st + (dist ? "/" + encodeURIComponent(dist) : "");
+  if (TABS.areaId !== base) { TABS.area = null; TABS.areaId = base; AREA.sz = ""; AREA.q = ""; AREA.prog = ""; }
+  if (tab) TABS.area = tab;
+  if (AREA_SZ_NEXT != null) { AREA.sz = AREA_SZ_NEXT; AREA_SZ_NEXT = null; }
+  const s = r.summary, key = "area";
+  const tb = tabBar(key, [["ringkas", "Ringkasan"], ["program", `Program (${fmt(s.programs)})`], ["firma", `Firma (${fmt(s.firms)})`], ["sertai", `Penyertaan (${fmt(s.participations)})`]]);
+  const stLink = `<a href="#/kawasan/${st}">${esc(r.state_name)}</a>`;
+  const trail = `<a href="#/peta" data-act="mapAt" data-s="${st}" data-d="">Peta</a> › ${dist ? `${stLink} › <a href="${base}">${esc(dist)}</a>` : stLink}`;
+  const pct = (v) => (v == null ? "–" : v + "%");
+  // Ringkasan negeri: satu baris bagi setiap daerah, dikira daripada senarai firma dan penyertaan.
+  const byD = !dist ? r.districts.map((d) => { const fs = r.firms.filter((f) => f.district === d), ps = r.participations.filter((x) => x.district === d);
+    const sz = Object.fromEntries(SZK.map((k) => [k, 0])); fs.forEach((f) => sz[f.size || "tiada"]++);
+    return { name: d, firms: fs.length, parts: ps.length, progs: new Set(ps.map((x) => x.program_id)).size, sz }; }).sort((a, b) => b.firms - a.firms) : [];
+  view.innerHTML = `${pstrip({ crumb: trail, code: dist ? "DAERAH" : "NEGERI", title: dist ? `${esc(dist)}, ${esc(r.state_name)}` : `${esc(r.state_name)} (semua daerah)`,
+      sub: `Program, firma dan penyertaan di ${dist ? "daerah" : "negeri"} ini. Tekan angka atau tab untuk butiran.`,
+      figs: [[fmt(s.firms), "firma peserta", "key", null, { key, tab: "firma", label: "Senarai firma" }],
+        [fmt(s.participations), "penyertaan program (satu firma boleh sertai lebih satu program)", "", null, { key, tab: "sertai", label: "Siapa sertai apa" }],
+        [fmt(s.programs), `program · capaian KPI ${pct(s.avg_kpi)}`, "", s.avg_kpi != null ? { ring: Math.min(100, s.avg_kpi) } : null, { key, tab: "program", label: "Senarai program" }],
+        [s.avg_prod_change == null ? "–" : (s.avg_prod_change > 0 ? "+" : "") + fmt(s.avg_prod_change, 1) + "%", `purata perubahan produktiviti · ${fmt(s.improved)} / ${fmt(s.measured)} firma meningkat`, s.avg_prod_change == null ? "" : s.avg_prod_change >= 0 ? "ok" : "bad"]],
+      tabs: tb.html })}
+    ${tpanel(key, "ringkas", tb.cur, `<div class="agrid"><section class="sec">${sizeBar(s.sizes, { act: "aszGo" })}
+        <p class="note">Bumiputera: ${fmt(s.bumiputera)} firma. Tekan saiz untuk melihat senarai firma.</p></section>
+      <section class="sec">${dist ? `<h2>Program utama di ${esc(dist)}</h2>
+          ${r.programs.length ? `<ul class="feed">${r.programs.slice(0, 6).map((p) => `<li><a href="#/p/${p.id}"><b>${esc(p.code)}</b> ${esc(p.name)}</a><div class="note">${fmt(p.firms)} firma di sini · <span class="st ${PSTAT[p.status] || "none"}">${esc(p.status)}</span>${p.kpi_pct != null ? ` · KPI ${p.kpi_pct}%` : ""}</div></li>`).join("")}</ul>
+            ${r.programs.length > 6 ? `<button class="lnk2" data-act="ptab" data-key="area" data-k="program">Semua ${r.programs.length} program →</button>` : ""}` : empty("layers", "Belum ada program di daerah ini")}
+          <p><button class="btn sm" data-act="mapAt" data-s="${st}" data-d="${esc(dist)}">Lihat di peta</button></p>`
+        : `<h2>Mengikut daerah</h2><div class="fitbox" data-min="260"><table class="tbl"><thead><tr><th>Daerah</th><th class="n">Firma</th><th class="n">Penyertaan</th><th class="n">Program</th><th>Saiz firma</th></tr></thead><tbody>
+          ${byD.map((d) => `<tr><td><a href="#/kawasan/${st}/${encodeURIComponent(d.name)}"><b>${esc(d.name)}</b></a></td><td class="n">${d.firms ? `<a href="#/kawasan/${st}/${encodeURIComponent(d.name)}/firma">${fmt(d.firms)}</a>` : "0"}</td>
+            <td class="n">${d.parts ? `<a href="#/kawasan/${st}/${encodeURIComponent(d.name)}/sertai">${fmt(d.parts)}</a>` : "0"}</td><td class="n">${d.progs ? `<a href="#/kawasan/${st}/${encodeURIComponent(d.name)}/program">${d.progs}</a>` : `<span class="st bad">0</span>`}</td><td style="min-width:140px">${sizeBar(d.sz, { compact: true })}</td></tr>`).join("")}</tbody></table></div>`}</section></div>`)}
+    ${tpanel(key, "program", tb.cur, r.programs.length ? `<div class="fitbox"><table class="tbl"><thead><tr><th>Program</th><th>Status</th><th class="n">Firma di sini</th><th class="n">Capaian KPI</th><th>Saiz firma</th><th></th></tr></thead><tbody>
+        ${r.programs.map((p) => `<tr><td><a href="#/p/${p.id}"><b>${esc(p.code)}</b> ${esc(p.name)}</a><div class="note">Sub-inisiatif <a href="#/s/${p.node_id}">${p.node_id}</a></div></td><td><span class="st ${PSTAT[p.status] || "none"}">${esc(p.status)}</span></td>
+          <td class="n"><button class="lnk2" data-act="aProg" data-p="${p.id}" title="Lihat firma dalam program ini">${fmt(p.firms)}</button></td><td class="n">${pct(p.kpi_pct)}</td><td style="min-width:140px">${sizeBar(p.sizes, { compact: true })}</td>
+          <td><button class="btn sm" data-act="aProg" data-p="${p.id}">Firma →</button></td></tr>`).join("")}</tbody></table></div>` : empty("layers", "Belum ada program"))}
+    ${tpanel(key, "firma", tb.cur, `<form class="itools" data-input="aFilt" onsubmit="return false"><input type="search" name="q" value="${esc(AREA.q)}" placeholder="Cari nama firma atau SSM" aria-label="Cari firma">
+        <div class="seg" role="group" aria-label="Saiz">${["", ...SZK].map((k) => `<button type="button" data-act="aSz" data-v="${k}" aria-pressed="${AREA.sz === k}">${k ? SZL[k] : "Semua saiz"}${k ? ` <small>${fmt(s.sizes[k] || 0)}</small>` : ""}</button>`).join("")}</div></form>
+      <p class="fitcount" id="aFcount"></p><div class="fitbox" id="aFirm"></div>`)}
+    ${tpanel(key, "sertai", tb.cur, `<form class="itools" data-input="aPf" onsubmit="return false"><select name="prog" aria-label="Program"><option value="">Semua program</option>${r.programs.map((p) => `<option value="${p.id}"${String(AREA.prog) === String(p.id) ? " selected" : ""}>${esc(p.code)} ${esc(p.name)}</option>`).join("")}</select></form>
+      <p class="fitcount" id="aPcount"></p><div class="fitbox" id="aPart"></div>`)}`;
+  const firmRows = () => {
+    const q = AREA.q.toLowerCase(), list = r.firms.filter((f) => (!AREA.sz || (f.size || "tiada") === AREA.sz) && (!q || f.name.toLowerCase().includes(q) || f.ssm_no.includes(q)));
+    document.getElementById("aFcount").textContent = `${fmt(list.length)} firma${AREA.sz ? " " + SZL[AREA.sz].toLowerCase() : ""}${q ? ` sepadan "${AREA.q}"` : ""}. Tekan nama firma untuk profil penuh.`;
+    document.getElementById("aFirm").innerHTML = list.length ? `<table class="tbl"><thead><tr><th>Firma</th><th>Saiz</th>${dist ? "" : "<th>Daerah</th>"}<th>Program disertai</th><th class="n">Perubahan produktiviti</th></tr></thead><tbody>
+      ${list.map((f) => `<tr><td><button type="button" class="lnk fbtn" data-act="aFirmDrw" data-f="${f.id}"><b>${esc(f.name)}</b></button>${f.bumiputera ? '<span class="pill">Bumiputera</span>' : ""}<div class="note">SSM ${esc(f.ssm_no)}${f.msic_section ? " · MSIC " + esc(f.msic_section) : ""}</div></td>
+        <td class="nw">${esc(SZL[f.size || "tiada"])}</td>${dist ? "" : `<td class="nw">${f.district ? `<a href="#/kawasan/${st}/${encodeURIComponent(f.district)}">${esc(f.district)}</a>` : "–"}</td>`}
+        <td><div class="pcodes">${f.programs.map((x) => `<a class="chp" href="#/p/${x.id}">${esc(x.code)}</a>`).join("")}</div></td><td class="n">${chgTxt(f.prod_change)}</td></tr>`).join("")}</tbody></table>` : empty("building", "Tiada firma sepadan");
+    fitAll();
+  };
+  const partRows = () => {
+    const list = r.participations.filter((x) => !AREA.prog || String(x.program_id) === String(AREA.prog));
+    document.getElementById("aPcount").textContent = `${fmt(list.length)} penyertaan oleh ${fmt(new Set(list.map((x) => x.firm_id)).size)} firma.`;
+    document.getElementById("aPart").innerHTML = list.length ? `<table class="tbl"><thead><tr><th>Firma</th><th>Saiz</th>${dist ? "" : "<th>Daerah</th>"}<th>Program</th><th>Status</th><th>Sertai</th><th class="n">Perubahan produktiviti</th></tr></thead><tbody>
+      ${list.map((x) => `<tr><td><button type="button" class="lnk fbtn" data-act="aFirmDrw" data-f="${x.firm_id}"><b>${esc(x.firm_name)}</b></button></td><td class="nw">${esc(SZL[x.size || "tiada"])}</td>${dist ? "" : `<td class="nw">${esc(x.district || "–")}</td>`}
+        <td><a href="#/p/${x.program_id}"><b>${esc(x.code)}</b></a> <span class="note">${esc(x.program_name)}</span></td><td>${esc(x.status)}</td><td class="nw">${x.joined_on ? dmy(x.joined_on) : "–"}</td><td class="n">${chgTxt(x.prod_change)}</td></tr>`).join("")}</tbody></table>` : empty("layers", "Tiada penyertaan");
+    fitAll();
+  };
+  firmRows(); partRows();
+  ACT.aFirmDrw = (b) => firmDrawer(Number(b.dataset.f), trail);
+  ACT.aSz = (b) => { AREA.sz = b.dataset.v; view.querySelectorAll("[data-act=aSz]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === AREA.sz))); firmRows(); };
+  ACT.aszGo = (b) => { AREA.sz = b.dataset.v; view.querySelectorAll("[data-act=aSz]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === AREA.sz))); firmRows(); showTab(key, "firma"); };
+  ACT.aProg = (b) => { AREA.prog = b.dataset.p; const sel = view.querySelector("[data-input=aPf] select"); if (sel) sel.value = AREA.prog; partRows(); showTab(key, "sertai"); };
+  let tm; INPUT.aFilt = (f) => { clearTimeout(tm); tm = setTimeout(() => { AREA.q = f.elements.q.value.trim(); firmRows(); }, 200); };
+  INPUT.aPf = (f) => { AREA.prog = f.elements.prog.value; partRows(); };
+}
+GLOBAL.mapAt = (b) => { S.mst = b.dataset.s; S.mdist = b.dataset.d || null; if (location.hash === "#/peta") route(); else location.hash = "#/peta"; };
+
 // ---------- peta liputan daerah (satu negeri satu peta) ----------
 const MAP_ST = { PNG: "Pulau Pinang", KDH: "Kedah", PLS: "Perlis" };
 const MAP_M = { kpi: ["Capaian KPI program", (d) => d.avg_kpi, (v) => (v == null ? "–" : v + "%")], firms: ["Firma peserta", (d) => d.firms, (v) => fmt(v)], programs: ["Program", (d) => d.programs.length, (v) => fmt(v)], prod: ["Purata perubahan produktiviti", (d) => d.avg_prod_change, (v) => (v == null ? "–" : (v > 0 ? "+" : "") + fmt(v, 1) + "%")] };
@@ -1630,6 +1724,7 @@ async function loadMap(avail) {
   const cls = (lv) => (isK ? (lv < 0 ? "kx" : "k" + lv) : "l" + lv), dark = (lv) => (isK ? lv === 0 || lv === 3 : lv >= 3);
   const D = new Map(r.districts.map((d) => [d.name, d]));
   const sel = S.mdist && D.has(S.mdist) ? D.get(S.mdist) : null;
+  const dh = sel ? `#/kawasan/${st}/${encodeURIComponent(sel.name)}` : "";
   const tot = r.districts.reduce((a, d) => a + d.firms, 0);
   const vb = r.geo.viewBox.split(" ").map(Number), fs = vb[2] / 48;
   const withP = r.districts.filter((d) => d.programs.length), noP = r.districts.filter((d) => !d.programs.length);
@@ -1637,6 +1732,9 @@ async function loadMap(avail) {
   box.innerHTML = `<div class="tools" style="margin-top:0">
       <div class="tabs" role="tablist" style="margin:0">${avail.map((x) => `<button role="tab" data-act="mst" data-s="${x}" aria-selected="${x === st}">${MAP_ST[x]}</button>`).join("")}</div>
       <div class="seg mseg" role="group" aria-label="Tunjuk" style="margin-left:auto">${Object.entries(MAP_M).map(([k, x]) => `<button type="button" data-act="mmet" data-v="${k}" aria-pressed="${k === metric}">${{ kpi: "Capaian KPI", firms: "Firma", programs: "Program", prod: "Produktiviti" }[k]}</button>`).join("")}</div></div>
+    ${r.totals ? `<div class="mtot"><b>${MAP_ST[st]}</b>
+      <a href="#/kawasan/${st}/firma"><b>${fmt(r.totals.firms)}</b> firma peserta</a><a href="#/kawasan/${st}/sertai"><b>${fmt(r.totals.participations)}</b> penyertaan</a><a href="#/kawasan/${st}/program"><b>${fmt(r.totals.programs)}</b> program</a>
+      <a class="btn sm pri" href="#/kawasan/${st}">Baca lanjut: ${MAP_ST[st]} →</a></div>` : ""}
     <div class="mapw"><div class="mapl">
       <svg class="map" viewBox="${r.geo.viewBox}" role="img" aria-label="Peta daerah ${MAP_ST[st]}: ${label} mengikut daerah">
         ${r.geo.districts.map((g) => { const d = D.get(g.name), lv = level(get(d));
@@ -1646,9 +1744,11 @@ async function loadMap(avail) {
           return `<text x="${g.cx}" y="${g.cy}" class="${dark(lv) ? "inv" : ""}" font-size="${fs}" text-anchor="middle"><tspan x="${g.cx}">${esc(g.name)}</tspan>${d && d.programs.length && get(d) != null ? `<tspan x="${g.cx}" dy="1.15em" class="v">${show(get(d))}</tspan>` : ""}</text>`; }).join("")}
       </svg><div class="mtip" id="mtip" hidden></div>
       ${sel && MAPX.cur && sel.programs.some((p) => p.id === MAPX.cur && p.can) ? `<section class="mapedit" id="mapEdit" aria-live="polite"><p class="note">Memuatkan…</p></section>` : ""}</div>
-      <aside class="mside">${sel ? `<h3>${esc(sel.name)}</h3>
-          <div class="figs" style="margin:8px 0"><div class="fg"><b>${fmt(sel.firms)}</b><span>firma peserta</span></div><div class="fg"><b>${MAP_M.kpi[2](sel.avg_kpi)}</b><span>capaian KPI program</span></div><div class="fg"><b>${sel.programs.length}</b><span>program</span></div>
+      <aside class="mside">${sel ? `<div class="mselh"><h3>${esc(sel.name)}</h3><a class="btn sm pri" href="${dh}">Baca lanjut →</a></div>
+          <div class="figs mfigs" style="margin:8px 0"><a class="fg" href="${dh}/firma"><b>${fmt(sel.firms)}</b><span>firma peserta →</span></a><a class="fg" href="${dh}/sertai"><b>${fmt(sel.participations)}</b><span>penyertaan →</span></a>
+          <a class="fg" href="${dh}/program"><b>${sel.programs.length}</b><span>program →</span></a><div class="fg"><b>${MAP_M.kpi[2](sel.avg_kpi)}</b><span>capaian KPI program</span></div>
           <div class="fg"><b>${MAP_M.prod[2](sel.avg_prod_change)}</b><span>purata perubahan produktiviti (${sel.measured} diukur)</span></div></div>
+          ${sel.sizes ? sizeBar(sel.sizes, { act: "mSz" }) : ""}
           ${sel.programs.length ? `<ul class="feed mprog">${sel.programs.map((p) => `<li><a href="#/p/${p.id}"><b>${esc(p.code)}</b> ${esc(p.name)}</a>
               <div class="note">${p.n} firma di ${esc(sel.name)} · <span class="st ${PSTAT[p.status] || "none"}">${esc(p.status || "")}</span>${p.kpi_pct != null ? ` · KPI ${p.kpi_pct}%` : ""}</div>
               ${p.can ? `<button class="mpbtn" data-act="mpOpen" data-p="${p.id}" aria-pressed="${MAPX.cur === p.id}">${MAPX.cur === p.id ? "Sedang dikemas kini ↙" : "Kemas kini program ini"}</button>` : ""}</li>`).join("")}</ul>`
@@ -1658,6 +1758,7 @@ async function loadMap(avail) {
         : `<p class="note">Tekan daerah untuk melihat program dan firma.</p>
           ${isK ? `<div class="leg kleg"><span>${label}</span>${KB.map(([t], i) => `<i class="k${i}"></i><small>${t}</small>`).join("")}<i class="kx"></i><small>tiada data</small></div>`
             : `<div class="leg"><span>${label}</span>${[0, 1, 2, 3, 4].map((i) => `<i class="l${i}"></i>`).join("")}<small>rendah → tinggi (5 kumpulan ikut kedudukan)</small></div>`}
+          ${r.totals ? sizeBar(r.totals.sizes, { act: "mSzSt", title: `Profil saiz firma, ${MAP_ST[st]}` }) : ""}
           <table class="tbl mtbl"><tbody>${withP.sort((a, b) => (get(b) ?? -1e9) - (get(a) ?? -1e9)).map((d) => `<tr><td><button class="lnk2" data-act="mdist" data-d="${esc(d.name)}">${esc(d.name)}</button>
               <div class="note">${d.programs.length} program · ${fmt(d.firms)} firma${shared(d) ? ` · <span title="Program yang sama turut meliputi: ${esc(shared(d).join(", "))}">dikongsi dengan ${shared(d).length} daerah</span>` : ""}</div></td><td class="n ${isK ? "kv k" + level(get(d)) : ""}">${show(get(d))}</td></tr>`).join("")}</tbody></table>
           ${noP.length ? `<details class="nodist"><summary>${noP.length} daerah tiada program</summary><p>${noP.map((d) => `<button class="lnk2" data-act="mdist" data-d="${esc(d.name)}">${esc(d.name)}</button>`).join(" · ")}</p></details>` : ""}
@@ -1679,6 +1780,8 @@ async function loadMap(avail) {
   ACT.mst = (b) => { S.mst = b.dataset.s; S.mdist = null; MAPX.cur = null; loadMap(avail); };
   ACT.mdist = (b) => { const d = b.dataset.d || null; if (d !== S.mdist) MAPX.cur = null; S.mdist = d; loadMap(avail); };
   ACT.mmet = (b) => { S.mmet = b.dataset.v; loadMap(avail); };
+  ACT.mSz = (b) => { TABS.areaId = null; location.hash = `#/kawasan/${st}/${encodeURIComponent(S.mdist)}/firma`; AREA_SZ_NEXT = b.dataset.v; };
+  ACT.mSzSt = (b) => { TABS.areaId = null; location.hash = `#/kawasan/${st}/firma`; AREA_SZ_NEXT = b.dataset.v; };
 
   // Kemas kini dari peta: guna API yang sama dengan halaman program, jadi kebenaran disemak di pelayan.
   if (!sel) return;
@@ -1710,7 +1813,7 @@ function mapTip(D) {
     const d = D.get(g.dataset.d); if (!d) { tip.hidden = true; return; }
     if (tip.dataset.d !== d.name) {
       tip.dataset.d = d.name;
-      tip.innerHTML = `<b>${esc(d.name)}</b><dl><dt>Capaian KPI program</dt><dd>${MAP_M.kpi[2](d.avg_kpi)}</dd><dt>Firma peserta</dt><dd>${fmt(d.firms)}</dd>
+      tip.innerHTML = `<b>${esc(d.name)}</b><dl><dt>Capaian KPI program</dt><dd>${MAP_M.kpi[2](d.avg_kpi)}</dd><dt>Firma peserta</dt><dd>${fmt(d.firms)}</dd><dt>Penyertaan</dt><dd>${fmt(d.participations)}</dd>
         <dt>Program</dt><dd>${d.programs.length}</dd><dt>Perubahan produktiviti</dt><dd>${MAP_M.prod[2](d.avg_prod_change)}</dd></dl><small>Tekan untuk butiran</small>`;
     }
     const r = wrap.getBoundingClientRect(); tip.hidden = false;
@@ -1791,7 +1894,7 @@ function firmForm(f, R, form, extra, admin) {
 }
 
 // Panel profil firma di sisi: maklumat firma, semua program disertai, data sebelum/selepas.
-async function firmDrawer(id) {
+async function firmDrawer(id, trail = "") {
   let d = document.getElementById("drw");
   if (!d) { d = document.createElement("div"); d.id = "drw"; document.body.appendChild(d); }
   d.className = "drw on"; d.innerHTML = `<div class="drw-bg" data-act="drwX"></div><aside class="drw-p" role="dialog" aria-modal="true" aria-label="Profil firma"><button class="drw-x" type="button" data-act="drwX" aria-label="Tutup">×</button><p class="note">Memuatkan…</p></aside>`;
@@ -1804,6 +1907,7 @@ async function firmDrawer(id) {
     const rm = (v) => (v == null ? "–" : rmFmt(v)), vpe = (va, e) => (va != null && e > 0 ? rmFmt(Math.round(va / e)) : "–");
     const pc = P.filter((p) => p.prod_change != null);
     d.querySelector(".drw-p").innerHTML = `<button class="drw-x" type="button" data-act="drwX" aria-label="Tutup">×</button>
+      ${trail ? `<div class="crumb drw-tr">${trail.replace(/<a /g, '<a data-act="drwGo" ')} › ${esc(f.name)}</div>` : ""}
       <p class="pcode">SSM ${esc(f.ssm_no)}</p><h2>${esc(f.name)}</h2>${f.bumiputera ? '<span class="pill">Bumiputera</span>' : ""}
       <div class="drw-k"><div><span>Lokasi</span><b>${esc([f.district, f.state].filter(Boolean).join(", ") || "–")}</b></div><div><span>MSIC</span><b>${esc(f.msic_section || "–")}${f.msic_code ? " " + esc(f.msic_code) : ""}</b></div>
         <div><span>Saiz</span><b>${esc(SIZE[f.size] || "–")}</b></div><div><span>Pekerja</span><b>${fmt(f.employees)}</b></div><div><span>Jualan tahunan</span><b>${rm(f.annual_sales_rm)}</b></div>
@@ -1817,13 +1921,13 @@ async function firmDrawer(id) {
           <tr><td>Pekerja</td><td class="n">${fmt(p.base_employees)}</td><td class="n">${fmt(p.post_employees)}</td></tr>
           <tr><td>Nilai ditambah / pekerja</td><td class="n">${vpe(p.base_value_added_rm, p.base_employees)}</td><td class="n">${vpe(p.post_value_added_rm, p.post_employees)}</td></tr></tbody></table>
         ${p.prod_change != null ? `<p class="chg ${p.prod_change >= 0 ? "up" : "dn"}">${p.prod_change > 0 ? "▲ +" : "▼ "}${fmt(p.prod_change, 1)}% produktiviti buruh</p>` : `<p class="note">Data selepas program belum diisi.</p>`}</div>`).join("") : empty("layers", "Belum menyertai program")}`;
-    GLOBAL.drwGo = (a) => { close(); location.hash = a.getAttribute("href"); };
+    GLOBAL.drwGo = (a) => { close(); if (a.dataset.s) GLOBAL.mapAt(a); else location.hash = a.getAttribute("href"); };
   } catch (e) { d.querySelector(".drw-p").innerHTML = `<button class="drw-x" type="button" data-act="drwX" aria-label="Tutup">×</button><div class="err">${esc(e.message)}</div>`; }
 }
 async function firmsPage() {
   const R = await ref();
   const admin = ME.user.is_admin;
-  const qs = new URLSearchParams(); if (S.fq) qs.set("q", S.fq); if (S.fst) qs.set("state", S.fst);
+  const qs = new URLSearchParams(); if (S.fq) qs.set("q", S.fq); if (S.fst) qs.set("state", S.fst); if (S.fsz) qs.set("size", S.fsz);
   const [r, inc] = await Promise.all([api("GET", "/firms?" + qs), api("GET", "/firms/incomplete")]);
   const ft = ["senarai", "inc"].includes(TABS.firma) ? TABS.firma : "senarai"; TABS.firma = ft;
   const pcs = r.firms.filter((f) => f.prod_change != null), pavg = pcs.length ? Math.round((pcs.reduce((a, f) => a + f.prod_change, 0) / pcs.length) * 10) / 10 : null;
@@ -1841,7 +1945,8 @@ async function firmsPage() {
     <form class="itools" data-input="fsearch" onsubmit="return false">
       <div class="seg" role="group" aria-label="Paparan"><button type="button" data-act="ftab" data-v="senarai" aria-pressed="${ft === "senarai"}">Senarai</button><button type="button" data-act="ftab" data-v="inc" aria-pressed="${ft === "inc"}">Data belum lengkap${inc.total ? ` <span class="cnt">${inc.total}</span>` : ""}</button></div>
       ${ft === "senarai" ? `<input type="search" name="q" value="${esc(S.fq || "")}" placeholder="Cari nama firma atau nombor SSM" aria-label="Cari nama atau SSM">
-      <select name="state" aria-label="Negeri">${opts(R.states, S.fst, (x) => x.name, (x) => x.code, "Semua negeri")}</select>` : `<span style="flex:1"></span>`}
+      <select name="state" aria-label="Negeri">${opts(R.states, S.fst, (x) => x.name, (x) => x.code, "Semua negeri")}</select>
+      <select name="size" aria-label="Saiz firma"><option value="">Semua saiz</option>${SZK.map((k) => `<option value="${k}"${S.fsz === k ? " selected" : ""}>${SZL[k]}</option>`).join("")}</select>` : `<span style="flex:1"></span>`}
       <button type="button" class="btn pri addbtn" data-act="newFirmT" aria-expanded="${!!S.fnew}">+ Daftar firma baharu</button></form>
     <div class="newbox" id="newFirm"${S.fnew ? "" : " hidden"}>${firmForm(null, R, "addFirm", "", admin)}</div>
     ${ft === "senarai" ? `<p class="fitcount" id="fcount">${fmt(r.firms.length)} firma dipaparkan${(r.matched ?? r.total) > r.firms.length ? ` daripada ${fmt(r.matched ?? r.total)} · skrol untuk muat lagi` : ""}</p>
@@ -1854,7 +1959,7 @@ async function firmsPage() {
   ACT.ftab = (b) => { TABS.firma = b.dataset.v; firmsPage(); };
   ACT.newFirmT = (b) => { S.fnew = !S.fnew; document.getElementById("newFirm").hidden = !S.fnew; b.setAttribute("aria-expanded", String(S.fnew)); fitAll(); };
   let ftm;
-  INPUT.fsearch = (f, e) => { if (!f.elements.q) return; clearTimeout(ftm); ftm = setTimeout(async () => { S.fq = f.elements.q.value.trim(); S.fst = f.elements.state.value; const foc = e && e.target && e.target.name === "q"; await firmsPage(); if (foc) { const q = document.querySelector('.itools [name="q"]'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }, e && e.target && e.target.name === "q" ? 300 : 0); };
+  INPUT.fsearch = (f, e) => { if (!f.elements.q) return; clearTimeout(ftm); ftm = setTimeout(async () => { S.fq = f.elements.q.value.trim(); S.fst = f.elements.state.value; S.fsz = f.elements.size.value; const foc = e && e.target && e.target.name === "q"; await firmsPage(); if (foc) { const q = document.querySelector('.itools [name="q"]'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }, e && e.target && e.target.name === "q" ? 300 : 0); };
   // Muat lagi bila skrol hampir ke bawah kotak jadual.
   const more = document.getElementById("fmore");
   if (more) {
@@ -1943,16 +2048,38 @@ async function appointments() {
 // ---------- Sekretariat: peringatan ----------
 async function reminders() {
   const r = await api("GET", "/admin/reminders");
-  view.innerHTML = `<h1>Peringatan laporan lewat</h1>
+  view.innerHTML = `<h1>Peringatan</h1><h2>Laporan bulanan lewat</h2>
     <p class="lead">Sistem menghantar peringatan automatik setiap hari selepas tarikh akhir (hari ke-${r.deadline_day}), sekali bagi setiap bulan tertunggak. Lewat 1 bulan: PM dan APM. Lewat 2 bulan atau lebih: turut kepada pengurus teras/agenda.</p>
     ${r.mailReady ? "" : `<div class="err">E-mel belum disetup (GRAPH_*). Peringatan akan direkod dalam outbox sahaja dan tidak dihantar.</div>`}
     ${r.items.length ? `<form data-form="send"><div class="scroll"><table class="tbl"><thead><tr><th><input type="checkbox" id="allchk" aria-label="Pilih semua"></th><th>Sub-inisiatif</th><th>Tertunggak</th><th>Kepada</th><th>Salinan</th><th>Auto terakhir</th></tr></thead><tbody>
       ${r.items.map((x) => `<tr><td><input type="checkbox" name="ids" value="${x.id}"></td><td><a href="#/s/${x.id}"><b>${x.id}</b></a> ${esc(x.name)}</td>
         <td><span class="flag l${x.lv}">${x.missing.join(", ")}</span><div class="note">${x.days} hari lewat</div></td><td>${x.to.map(esc).join("<br>") || `<span class="st bad">tiada PM/APM</span>`}</td><td>${x.cc.map(esc).join("<br>") || "–"}</td><td class="note">${x.sentBefore ? dmyt(x.sentBefore) : "belum"}</td></tr>`).join("")}
       </tbody></table></div><div class="tools"><button class="btn pri" type="submit">Hantar peringatan sekarang kepada yang dipilih</button></div></form>`
-      : `<div class="okbox">Tiada sub-inisiatif yang lewat melapor hari ini (${dmy(r.today)}).</div>`}`;
+      : `<div class="okbox">Tiada sub-inisiatif yang lewat melapor hari ini (${dmy(r.today)}).</div>`}
+    <h2 style="margin-top:28px">Peringatan milestone</h2>
+    <p class="lead">Dihantar automatik setiap hari, sekali bagi setiap milestone: <b>${r.ms_before_days} hari sebelum</b> tarikh sasaran dan <b>bila lewat</b> (kepada PM dan APM). Lewat lebih 30 hari: turut kepada pengurus teras/agenda.</p>
+    ${(r.ms || []).length ? `<form data-form="sendMs"><div class="fitbox" data-min="260"><table class="tbl"><thead><tr><th><input type="checkbox" id="allms" aria-label="Pilih semua"></th><th>Milestone</th><th>Sasaran</th><th>Jenis</th><th>Kepada</th><th>Salinan</th><th>Auto terakhir</th></tr></thead><tbody>
+      ${r.ms.map((x) => `<tr><td><input type="checkbox" name="ms" value="${x.id}"></td><td><a href="#/s/${x.node_id}"><b>${x.node_id}</b></a> ${esc(x.name)}<div class="note">${esc(x.status)}</div></td>
+        <td class="nw">${dmy(x.due)}<div class="note">${x.days < 0 ? `${-x.days} hari lewat` : x.days === 0 ? "hari ini" : `dalam ${x.days} hari`}</div></td>
+        <td><span class="flag ${x.kind === "ms_tiba" ? "l0" : x.kind === "ms_lewat" ? "l1" : "l2"}">${esc(x.label)}</span></td>
+        <td>${x.to.map(esc).join("<br>") || `<span class="st bad">tiada PM/APM</span>`}</td><td>${x.cc.map(esc).join("<br>") || "–"}</td><td class="note">${x.sentBefore ? dmyt(x.sentBefore) : "belum"}</td></tr>`).join("")}
+      </tbody></table></div><div class="tools"><button class="btn pri" type="submit">Hantar peringatan milestone sekarang</button></div></form>`
+      : `<div class="okbox">Tiada milestone yang hampir tiba atau lewat.</div>`}
+    ${ME.user.is_admin && !ME.user.admin_region ? `<h2 style="margin-top:28px">Peti keluar</h2><p class="lead">50 e-mel terkini daripada sistem (peringatan, pelantikan, status program).${r.mailReady ? "" : " E-mel belum disetup, jadi semuanya direkod di sini sahaja dan belum dihantar."}</p><div id="obox"><p class="note">Memuatkan…</p></div>` : ""}`;
   const all = document.getElementById("allchk");
   if (all) all.addEventListener("change", () => view.querySelectorAll("input[name=ids]").forEach((i) => (i.checked = all.checked)));
+  const ob = document.getElementById("obox");
+  if (ob) api("GET", "/admin/outbox").then((o) => { ob.innerHTML = o.items.length ? `<div class="fitbox" data-min="260"><table class="tbl"><thead><tr><th>Masa</th><th>Subjek</th><th>Kepada</th><th>Status</th></tr></thead><tbody>
+    ${o.items.map((x) => `<tr><td class="nw note">${dmyt(x.at)}</td><td><details><summary><b>${esc(x.subject)}</b></summary><pre class="mailb">${esc(x.body)}</pre></details></td><td class="note">${esc(x.to_addr).replace(/, /g, "<br>")}</td><td><span class="st ${x.status === "dihantar" ? "ok" : "none"}">${esc(x.status)}</span></td></tr>`).join("")}</tbody></table></div>` : empty("bell", "Tiada e-mel lagi"); fitAll(); }).catch((e) => { ob.innerHTML = `<p class="note">${esc(e.message)}</p>`; });
+  const allm = document.getElementById("allms");
+  if (allm) allm.addEventListener("change", () => view.querySelectorAll("input[name=ms]").forEach((i) => (i.checked = allm.checked)));
+  ACT.sendMs = (f, btn) => busy(btn, async () => {
+    const ms = [...f.querySelectorAll("input[name=ms]:checked")].map((i) => i.value);
+    if (!ms.length) { toast("Pilih sekurang-kurangnya satu.", true); return; }
+    const res = await api("POST", "/admin/reminders", { ms });
+    toast(`${res.sent} peringatan milestone dihantar/direkod.`);
+    await reminders();
+  });
   ACT.send = (f, btn) => busy(btn, async () => {
     const ids = [...f.querySelectorAll("input[name=ids]:checked")].map((i) => i.value);
     if (!ids.length) { toast("Pilih sekurang-kurangnya satu.", true); return; }
