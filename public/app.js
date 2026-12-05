@@ -1425,7 +1425,7 @@ async function programPage(pid) {
   const sizes = Object.entries(s.bySize).map(([k, v]) => `${SIZE[k] || k} ${v}`).join(" · ");
   const incomplete = d.participants.filter((x) => x.gaps.length).length;
   if (TABS.progId !== pid) { TABS.prog = null; TABS.progId = pid; }
-  const tb = tabBar("prog", [["ring", "Ringkasan & KPI"], ["firma", `Firma peserta (${d.participants.length})`, incomplete || ""], ["butir", "Butiran"]]);
+  const tb = tabBar("prog", [["ring", "Ringkasan & KPI"], ["agenda", "Objektif & Agenda"], ["firma", `Firma peserta (${d.participants.length})`, incomplete || ""], ["butir", "Butiran"]]);
   view.innerHTML = `${pstrip({ crumb: `<a href="#/program">Program</a> › <a href="#/s/${p.node_id}">${p.node_id} ${esc(node.name)}</a>`, code: esc(p.code), title: esc(p.name),
       sub: `<span class="st ${PSTAT[p.status]}">${esc(p.status)}</span> · ${esc(p.delivery)}${p.agency_name ? " · " + esc(p.agency_name) : ""} · ${p.start_date ? dmy(p.start_date) : "–"} hingga ${p.end_date ? dmy(p.end_date) : "–"}`,
       figs: [[`${fmt(s.firms)}${p.target_firms ? " / " + fmt(p.target_firms) : ""}`, "firma peserta" + (p.target_firms ? " / sasaran" : ""), "", p.target_firms ? { ring: ratio(s.firms, p.target_firms) } : null],
@@ -1434,6 +1434,7 @@ async function programPage(pid) {
         [rmFmt(p.budget_rm), "bajet" + (p.budget_rm && s.firms ? " · " + rmFmt(p.budget_rm / s.firms) + "/firma" : "")]],
       tabs: tb.html })}
     ${tpanel("prog", "ring", tb.cur, `${p.description ? `<p>${esc(p.description)}</p>` : ""}${sizes ? `<div class="psz">${sizeBar(Object.fromEntries(SZK.map((k) => [k, s.bySize[k === "tiada" ? "—" : k] || 0])), { act: "pSz", title: "Profil saiz firma peserta" })}<p class="note">Bumiputera ${fmt(s.bumiputera)} firma.</p></div>` : ""}${secPkpi(d, can)}`)}
+    ${tpanel("prog", "agenda", tb.cur, `<div id="evBox"><p class="note">Memuatkan…</p></div>`)}
     ${tpanel("prog", "firma", tb.cur, `
     <section class="sec"><h2>Firma peserta</h2>
     ${can ? `<details class="rolebox" ${d.participants.length ? "" : "open"}><summary><b>+ Tambah firma peserta</b></summary>
@@ -1464,6 +1465,7 @@ async function programPage(pid) {
   ACT.delProg = (b) => busy(b, async () => { if (!sure(b, "padam program")) return; await api("DELETE", `/program/${pid}`); toast("Program dipadam."); location.hash = "#/s/" + p.node_id; });
   ACT.editPart = (b) => { const r = document.getElementById("pe" + b.dataset.x); r.hidden = !r.hidden; };
   ACT.firmDrw = (b) => firmDrawer(Number(b.dataset.f), `<a href="#/program">Program</a> › <a href="#/p/${p.id}">${esc(p.code)}</a>`);
+  loadEvents(p);
   // Tekan saiz dalam carta: buka tab firma dan tunjuk firma bersaiz itu sahaja.
   ACT.pSz = (b) => { showTab("prog", "firma"); view.querySelectorAll("tr[data-sz]").forEach((tr) => { tr.hidden = tr.dataset.sz !== b.dataset.v; });
     toast(`Menunjukkan firma ${SZL[b.dataset.v].toLowerCase()} sahaja. Tekan tab sekali lagi untuk semua.`); };
@@ -1603,6 +1605,111 @@ async function mapPage() {
       : `<p class="rolebox">Peta tersedia untuk Pulau Pinang, Kedah dan Perlis. Tiada program di negeri tersebut dalam skop anda.</p>`}`;
   if (avail.length) loadMap(avail);
 }
+
+// ---------- objektif dan agenda acara program ----------
+// Draf dijana oleh pelayan (templat ikut jenis program); PM/APM mengisi aktiviti terus dalam jadual, kemudian simpan,
+// muktamadkan dan cetak (A4, format agenda MPC).
+const HARI_N = ["PERTAMA", "KEDUA", "KETIGA", "KEEMPAT", "KELIMA", "KEENAM", "KETUJUH"];
+const HARI_W = ["AHAD", "ISNIN", "SELASA", "RABU", "KHAMIS", "JUMAAT", "SABTU"];
+const BULAN_U = ["JANUARI", "FEBRUARI", "MAC", "APRIL", "MEI", "JUN", "JULAI", "OGOS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DISEMBER"];
+const dayHead = (i, d) => { if (!d) return `HARI ${HARI_N[i] || i + 1}`; const t = new Date(d + "T00:00:00Z"); return `HARI ${HARI_N[i] || i + 1}: ${t.getUTCDate()} ${BULAN_U[t.getUTCMonth()]} ${t.getUTCFullYear()} (${HARI_W[t.getUTCDay()]})`; };
+function evRange(e) {
+  if (!e.date_from) return "";
+  const a = new Date(e.date_from + "T00:00:00Z"), b = new Date((e.date_to || e.date_from) + "T00:00:00Z");
+  const W = (x) => HARI_W[x.getUTCDay()].charAt(0) + HARI_W[x.getUTCDay()].slice(1).toLowerCase();
+  if (+a === +b) return `${a.getUTCDate()} ${BULAN_U[a.getUTCMonth()]} ${a.getUTCFullYear()} (${W(a).toUpperCase()})`;
+  const same = a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear();
+  return `${a.getUTCDate()}${same ? "" : " " + BULAN_U[a.getUTCMonth()]}–${b.getUTCDate()} ${BULAN_U[b.getUTCMonth()]} ${b.getUTCFullYear()} (${W(a).toUpperCase()}–${W(b).toUpperCase()})`;
+}
+const EVX = { cur: null };
+async function loadEvents(p) {
+  const box = document.getElementById("evBox"); if (!box) return;
+  let r; try { r = await api("GET", `/program/${p.id}/events`); } catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const ev = r.events, cur = ev.find((x) => x.id === EVX.cur) || ev[0];
+  const ce = !!cur && r.can && cur.status === "draf";
+  const ed = (cls, v, ph) => (ce ? `<div class="ai ${cls}" contenteditable="true" data-ph="${ph}">${esc(v || "")}</div>` : v ? `<div class="ai ${cls}">${esc(v)}</div>` : "");
+  const row = (x, di, ri) => `<tr class="arow k-${x.kind}" data-kind="${x.kind}"><td class="am">${ce ? `<input class="atime" value="${esc(x.time)}" aria-label="Masa">` : esc(x.time)}</td>
+    <td>${x.kind === "sesi" ? ed("t", x.title, "Tajuk sesi / aktiviti") + ed("w", x.who, "Penceramah / pengerusi") + ed("dsc", x.desc, "Huraian ringkas (pilihan)") : ed("t", x.title, "")}</td>
+    ${ce ? `<td class="ax"><button class="btn sm" type="button" data-act="evMv" data-d="-1" title="Naik">↑</button><button class="btn sm" type="button" data-act="evMv" data-d="1" title="Turun">↓</button><button class="btn sm del" type="button" data-act="evRm" title="Buang">×</button></td>` : ""}</tr>`;
+  const daysHtml = (e) => e.days.map((d, di) => `<tbody class="aday" data-date="${d.date || ""}"><tr class="ah"><td colspan="${ce ? 3 : 2}">${ce ? `<span>${dayHead(di, d.date)}</span> <input type="date" class="adate" value="${d.date || ""}" aria-label="Tarikh hari">` : dayHead(di, d.date)}</td></tr>
+    ${d.rows.map((x, ri) => row(x, di, ri)).join("")}
+    ${ce ? `<tr class="aadd"><td colspan="3"><button class="btn sm" type="button" data-act="evAdd" data-k="sesi">+ Sesi</button> <button class="btn sm" type="button" data-act="evAdd" data-k="rehat">+ Rehat</button>${e.days.length > 1 ? ` <button class="btn sm del" type="button" data-act="evRmDay">Buang hari ini</button>` : ""}</td></tr>` : ""}</tbody>`).join("");
+  box.innerHTML = `<section class="sec agen">
+    <div class="agh"><div><h2>Objektif & Agenda</h2><p class="note">Draf dijana daripada maklumat program: tajuk, tarikh, lokasi, bilangan firma, KPI SMART dan sub-inisiatif. Slot masa disediakan; isi aktiviti setiap sesi.</p></div>
+      ${r.can ? `<div class="agb"><select id="evTpl" aria-label="Templat">${r.templates.map((t) => `<option value="${t.key}"${t.key === r.suggested ? " selected" : ""}>${esc(t.label)}</option>`).join("")}</select><button class="btn" type="button" data-act="evNew">+ Jana agenda acara baharu</button></div>` : ""}</div>
+    ${ev.length > 1 ? `<div class="seg evtabs" role="group" aria-label="Acara">${ev.map((x) => `<button type="button" data-act="evPick" data-e="${x.id}" aria-pressed="${x === cur}">${esc(evRange(x) || "Tanpa tarikh")} <small>${x.status}</small></button>`).join("")}</div>` : ""}
+    ${!cur ? empty("calendar", "Belum ada agenda", r.can ? "Pilih templat dan tekan \"Jana agenda acara baharu\"." : "PM/APM program belum menyediakan agenda.")
+    : `<div class="evbar"><span class="st ${cur.status === "muktamad" ? "ok" : "warn"}">${cur.status === "muktamad" ? "Muktamad" : "Draf"}</span>
+        ${cur.updated_at ? `<span class="note">Dikemas kini ${dmyt(cur.updated_at)}</span>` : ""}<span style="flex:1"></span>
+        <button class="btn" type="button" data-act="evPrint">🖨 Cetak / PDF</button>
+        ${r.can ? (cur.status === "draf" ? `<button class="btn" type="button" data-act="evRegen">↻ Jana semula</button><button class="btn" type="button" data-act="evSave">Simpan draf</button><button class="btn pri" type="button" data-act="evFinal">Simpan & muktamadkan</button>`
+          : `<button class="btn" type="button" data-act="evReopen">Buka semula untuk ubah</button>`) : ""}</div>
+      <div class="evdoc" id="evDoc">
+        <div class="evhead"><img src="/mpc-logo.png" alt="Perbadanan Produktiviti Malaysia" class="evlogo">
+          <div class="evt">AGENDA</div>${ed("evtitle", cur.title, "Tajuk acara") || `<div class="ai evtitle">${esc(cur.title)}</div>`}${ed("evsub", cur.subtitle, "Subjudul")}
+          <div class="evt">${ce ? `<input type="date" id="evFrom" value="${cur.date_from || ""}" aria-label="Tarikh mula"> hingga <input type="date" id="evTo" value="${cur.date_to || ""}" aria-label="Tarikh tamat">` : esc(evRange(cur))}</div>
+          ${ed("evvenue", cur.venue, "Lokasi")}</div>
+        <p>Objektif program adalah untuk:</p>
+        <ol type="i" class="agobj" id="evObj">${cur.objectives.map((o) => `<li>${ce ? `<div class="ai" contenteditable="true">${esc(o)}</div><button class="btn sm del" type="button" data-act="evObjRm" title="Buang">×</button>` : esc(o)}</li>`).join("")}</ol>
+        ${ce ? `<button class="btn sm" type="button" data-act="evObjAdd">+ Tambah objektif</button>` : ""}
+        <table class="tbl atbl" id="evTbl"><thead><tr><th style="width:150px">MASA</th><th>AKTIVITI</th>${ce ? `<th style="width:118px"></th>` : ""}</tr></thead>${daysHtml(cur)}</table>
+        ${ce ? `<button class="btn sm" type="button" data-act="evAddDay">+ Tambah hari</button>` : ""}
+      </div>
+      ${r.can ? `<p style="margin-top:18px"><button class="btn sm del" type="button" data-act="evDel">Padam agenda ini</button></p>` : ""}`}</section>`;
+  if (!cur) { ACT.evNew = (b) => busy(b, async () => { const x = await api("POST", `/program/${p.id}/events`, { template: document.getElementById("evTpl").value }); EVX.cur = x.id; toast("Draf agenda dijana. Isi aktiviti setiap sesi."); await loadEvents(p); }); return; }
+  EVX.cur = cur.id;
+  // Kumpul semua yang dipaparkan (termasuk perubahan) menjadi objek agenda.
+  const collect = () => {
+    const tx = (el) => (el ? el.innerText.trim() : "");
+    const doc = document.getElementById("evDoc");
+    return { title: tx(doc.querySelector(".evtitle")), subtitle: tx(doc.querySelector(".evsub")), venue: tx(doc.querySelector(".evvenue")),
+      date_from: (document.getElementById("evFrom") || {}).value || cur.date_from, date_to: (document.getElementById("evTo") || {}).value || cur.date_to,
+      objectives: [...doc.querySelectorAll("#evObj .ai")].map(tx).filter(Boolean),
+      days: [...doc.querySelectorAll("tbody.aday")].map((tb) => ({ date: (tb.querySelector(".adate") || {}).value || tb.dataset.date || null,
+        rows: [...tb.querySelectorAll("tr.arow")].map((tr) => ({ kind: tr.dataset.kind, time: (tr.querySelector(".atime") || {}).value ?? tr.querySelector(".am").innerText.trim(),
+          title: tx(tr.querySelector(".ai.t")), who: tx(tr.querySelector(".ai.w")), desc: tx(tr.querySelector(".ai.dsc")) })) })) };
+  };
+  const save = async (status) => { await api("PUT", "/event/" + cur.id, { ...collect(), status }); };
+  ACT.evPick = (b) => { if (ce) save("draf").catch(() => {}); EVX.cur = Number(b.dataset.e); loadEvents(p); };
+  ACT.evNew = (b) => busy(b, async () => { if (ce) await save("draf"); const x = await api("POST", `/program/${p.id}/events`, { template: document.getElementById("evTpl").value }); EVX.cur = x.id; toast("Draf agenda baharu dijana."); await loadEvents(p); });
+  ACT.evSave = (b) => busy(b, async () => { await save("draf"); toast("Draf agenda disimpan."); await loadEvents(p); });
+  ACT.evFinal = (b) => busy(b, async () => { const c = collect(); const kosong = c.days.flatMap((d) => d.rows).filter((x) => x.kind === "sesi" && !x.title).length;
+    if (kosong && !confirm(`${kosong} sesi masih kosong. Muktamadkan juga?`)) return; await save("muktamad"); toast("Agenda dimuktamadkan."); await loadEvents(p); });
+  ACT.evReopen = (b) => busy(b, async () => { await api("PUT", "/event/" + cur.id, { only_status: 1, status: "draf" }); toast("Agenda dibuka semula."); await loadEvents(p); });
+  ACT.evRegen = (b) => busy(b, async () => { if (!confirm("Jana semula akan menggantikan semua isi agenda ini dengan draf baharu. Teruskan?")) return; await api("PUT", "/event/" + cur.id, { regen: 1, template: document.getElementById("evTpl").value }); toast("Draf dijana semula."); await loadEvents(p); });
+  ACT.evDel = (b) => busy(b, async () => { if (!sure(b, "padam agenda")) return; await api("DELETE", "/event/" + cur.id); EVX.cur = null; toast("Agenda dipadam."); await loadEvents(p); });
+  ACT.evPrint = () => printEvent(ce ? { ...cur, ...collect() } : cur, p);
+  // Suntingan jadual dibuat terus pada DOM; disimpan bila tekan Simpan.
+  const blank = (kind) => { const t = document.createElement("tbody"); t.innerHTML = row({ time: "", title: kind === "rehat" ? "Rehat" : "", who: "", desc: "", kind }, 0, 0); return t.firstElementChild; };
+  ACT.evAdd = (b) => { const tb = b.closest("tbody"); tb.insertBefore(blank(b.dataset.k), tb.querySelector("tr.aadd")); };
+  ACT.evRm = (b) => b.closest("tr").remove();
+  ACT.evMv = (b) => { const tr = b.closest("tr"), d = Number(b.dataset.d); const o = d < 0 ? tr.previousElementSibling : tr.nextElementSibling; if (!o || !o.classList.contains("arow")) return; d < 0 ? o.before(tr) : o.after(tr); };
+  ACT.evObjAdd = () => { const li = document.createElement("li"); li.innerHTML = `<div class="ai" contenteditable="true"></div><button class="btn sm del" type="button" data-act="evObjRm" title="Buang">×</button>`; document.getElementById("evObj").appendChild(li); li.firstChild.focus(); };
+  ACT.evObjRm = (b) => b.closest("li").remove();
+  ACT.evRmDay = (b) => { b.closest("tbody").remove(); };
+  ACT.evAddDay = async () => { const c = collect(); const last = c.days[c.days.length - 1]; const nd = last && last.date ? new Date(Date.parse(last.date + "T00:00:00Z") + 864e5).toISOString().slice(0, 10) : null;
+    c.days.push({ date: nd, rows: [{ kind: "sesi", time: "9.00 pagi", title: "", who: "", desc: "" }, { kind: "rehat", time: "10.30 pagi", title: "Rehat", who: "", desc: "" }, { kind: "sesi", time: "10.45 pagi", title: "", who: "", desc: "" }, { kind: "tamat", time: "1.00 petang", title: "Sesi Tamat", who: "", desc: "" }] });
+    if (nd) c.date_to = nd; await api("PUT", "/event/" + cur.id, { ...c, status: "draf" }); await loadEvents(p); };
+}
+// Cetak: tetingkap baharu dalam format agenda MPC (A4), terus boleh "Simpan sebagai PDF".
+function printEvent(e, p) {
+  const h = (v) => esc(v || "");
+  const body = `<div class="a4"><img src="${location.origin}/mpc-logo.png" class="logo" alt="Perbadanan Produktiviti Malaysia">
+    <h1>AGENDA<br>${h(e.title)}${e.subtitle ? "<br>" + h(e.subtitle) : ""}${e.date_from ? "<br>" + h(evRange(e)) : ""}${e.venue ? "<br>" + h(e.venue) : ""}</h1>
+    ${e.objectives.length ? `<p>Objektif program adalah untuk:</p><ol type="i">${e.objectives.map((o) => `<li>${h(o)}</li>`).join("")}</ol>` : ""}
+    ${e.days.map((d, i) => `<table><tr><th>MASA</th><th>AKTIVITI</th></tr><tr class="d"><td colspan="2">${h(dayHead(i, d.date))}</td></tr>
+      ${d.rows.map((x) => `<tr><td class="m">${h(x.time)}</td><td>${x.kind === "tamat" ? `<b class="end">${h(x.title)}</b>` : `<b class="t">${h(x.title) || "&nbsp;"}</b>${x.who ? `<div class="w">${h(x.who)}</div>` : ""}${x.desc ? `<div>${h(x.desc)}</div>` : ""}`}</td></tr>`).join("")}</table>`).join("")}
+    <div class="foot">${h(p.code)} · Sistem Pemantauan NRO</div></div>`;
+  const w = window.open("", "_blank"); if (!w) { toast("Benarkan tetingkap timbul untuk mencetak.", true); return; }
+  w.document.write(`<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>Agenda ${h(p.code)}</title><style>${PRINT_CSS}</style></head><body>${body}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`);
+  w.document.close();
+}
+const PRINT_CSS = `@page{size:A4;margin:16mm 18mm}body{font-family:Arial,Helvetica,sans-serif;font-size:11pt;color:#111;margin:0}
+.a4{max-width:180mm;margin:0 auto}.logo{display:block;width:170px;margin:0 auto 10px}h1{text-align:center;font-size:12pt;line-height:1.45;margin:0 0 14px}
+ol{margin:4px 0 14px;padding-left:26px}li{margin:2px 0;text-align:justify}table{width:100%;border-collapse:collapse;margin:0 0 12px;page-break-inside:auto}tr{page-break-inside:avoid}
+th,td{border:1px solid #444;padding:6px 9px;vertical-align:top}th{background:#e4e1ef}td.m{width:28mm;text-align:center;font-weight:700;vertical-align:middle}
+.d td{background:#e4e1ef;text-align:center;font-weight:700}b.t{display:block}.w{font-weight:700}.end{color:#1f3a8a}.foot{font-size:8pt;color:#777;text-align:right}
+@media screen{body{background:#e9ecf1;padding:20px}.a4{background:#fff;padding:16mm 18mm;box-shadow:0 2px 12px rgba(0,0,0,.15)}}`;
 
 // ---------- profil saiz firma (carta bar bertindan) ----------
 const SZK = ["mikro", "kecil", "sederhana", "besar", "tiada"];

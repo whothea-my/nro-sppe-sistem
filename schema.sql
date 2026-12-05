@@ -113,6 +113,13 @@ CREATE INDEX IF NOT EXISTS ix_pkpi_prog ON program_kpis(program_id);
 CREATE TABLE IF NOT EXISTS exec_viewers(user_id INTEGER PRIMARY KEY, title TEXT, at TEXT NOT NULL);
 -- Notifikasi: masa terakhir pengguna membuka loceng.
 CREATE TABLE IF NOT EXISTS notif_seen(user_id INTEGER PRIMARY KEY, at TEXT NOT NULL);
+-- Acara program (bengkel, latihan, lawatan): objektif dan agenda. Satu program boleh ada beberapa acara (contoh kohort).
+-- objectives = JSON senarai teks; days = JSON [{date, rows:[{time, title, who, desc, kind}]}]; kind: sesi | rehat | tamat.
+CREATE TABLE IF NOT EXISTS program_events(
+  id INTEGER PRIMARY KEY, program_id INTEGER NOT NULL, title TEXT NOT NULL, subtitle TEXT, venue TEXT, date_from TEXT, date_to TEXT,
+  objectives TEXT NOT NULL DEFAULT '[]', days TEXT NOT NULL DEFAULT '[]', template TEXT,
+  status TEXT NOT NULL DEFAULT 'draf' CHECK(status IN ('draf','muktamad')), by_user INTEGER, created_at TEXT NOT NULL, updated_at TEXT);
+CREATE INDEX IF NOT EXISTS ix_pev_prog ON program_events(program_id);
 
 INSERT OR IGNORE INTO msic_sections(code, name) VALUES
  ('A','Pertanian, perhutanan dan perikanan'), ('B','Perlombongan dan pengkuarian'), ('C','Pembuatan'),

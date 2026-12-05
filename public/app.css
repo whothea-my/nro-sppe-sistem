@@ -1181,3 +1181,22 @@ button.szk{cursor:pointer}button.szk:hover{border-color:var(--acc);background:va
 .mside .mfigs .fg{display:flex;flex-direction:column;gap:2px;padding:8px 10px;min-height:0;border-radius:10px;background:var(--soft);box-shadow:none}
 .mside .mfigs .fg b{order:0;font-size:22px;line-height:1.1}.mside .mfigs .fg span{order:1;font-size:12px;line-height:1.3}
 .drw-tr{padding-right:44px}
+
+/* ===== objektif dan agenda acara program ===== */
+.agh{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.agb{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.agb select{width:auto}
+.evtabs{margin:12px 0}
+.evbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.evdoc{max-width:920px;margin:0 auto;padding:28px 36px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.evhead{text-align:center;margin-bottom:14px}.evlogo{display:block;width:170px;margin:0 auto 10px}
+.evt{font-weight:800;letter-spacing:.02em;margin:2px 0}.evt input[type=date]{width:auto;display:inline-block;min-height:0;padding:2px 6px}
+.evtitle,.evsub,.evvenue{font-weight:800;text-transform:uppercase;text-align:center}.evsub{font-weight:700}
+.ai{display:block;border:1px dashed transparent;border-radius:6px;padding:2px 6px;margin:0 0 2px;min-height:1.4em}
+.ai[contenteditable]:hover{border-color:var(--acc2)}.ai[contenteditable]:focus{border-color:var(--acc);border-style:solid;background:#fff;outline:0}
+.ai[contenteditable]:empty::before{content:attr(data-ph);color:#9aa3b5;font-weight:400;font-style:italic}
+.ai.t{font-weight:700}.ai.w{color:var(--acc);font-weight:600;font-size:14px}.ai.dsc{font-size:14px;color:var(--mute)}
+.agobj{padding-left:28px}.agobj li{margin:4px 0}.agobj li .ai{display:inline-block;width:calc(100% - 50px);vertical-align:top}.agobj li .btn{padding:0 8px;min-height:0;vertical-align:top}
+.atbl{margin-top:14px}.atbl td{vertical-align:top}.atbl .am{font-weight:700;white-space:nowrap;width:150px}.atbl .atime{width:130px;min-height:0;padding:4px 6px;font-weight:700}
+.atbl .ax{white-space:nowrap;text-align:right}.atbl .ax .btn{padding:2px 8px;min-height:0;margin-left:2px}
+.atbl tr.ah td{background:var(--acc3);font-weight:800;text-align:center;letter-spacing:.02em}.atbl tr.ah .adate{width:auto;display:inline-block;min-height:0;padding:2px 6px;margin-left:8px}
+.atbl tr.k-rehat td{background:#fafbfc}.atbl tr.k-tamat .ai.t{color:var(--acc)}.atbl tr.aadd td{background:none;border-bottom:0}

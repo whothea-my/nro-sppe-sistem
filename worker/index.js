@@ -9,6 +9,7 @@ import og from "../public/og.png";
 import favSvg from "../public/favicon.svg";
 import fav32 from "../public/favicon-32.png";
 import touch from "../public/apple-touch-icon.png";
+import logo from "../public/mpc-logo.png";
 
 const STATIC = {
   "/": [html, "text/html; charset=utf-8"],
@@ -20,6 +21,7 @@ const STATIC = {
   "/favicon-32.png": [fav32, "image/png", "public, max-age=86400"],
   "/favicon.ico": [fav32, "image/png", "public, max-age=86400"],
   "/apple-touch-icon.png": [touch, "image/png", "public, max-age=86400"],
+  "/mpc-logo.png": [logo, "image/png", "public, max-age=86400"],
 };
 const SEC = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin", "X-Frame-Options": "DENY" };
 
