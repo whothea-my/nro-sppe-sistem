@@ -1458,7 +1458,7 @@ async function programPage(pid) {
       ["Tempoh", `${p.start_date ? dmy(p.start_date) : "–"} hingga ${p.end_date ? dmy(p.end_date) : "–"}`],
     ])}
     ${can ? `<section class="sec"><h2>Ubah butiran program</h2><div>${progForm(p, R, node, "putProg")}
-      <div class="tools"><button class="btn del sm" data-act="delProg">Padam program</button><span class="note">Hanya program tanpa firma peserta boleh dipadam.</span></div></div></section>` : ""}`)}`;
+      <div class="tools"><button class="btn del sm" data-act="delProg">Padam program</button><span class="note">Hanya program tanpa firma peserta boleh dipadam. KPI dan agenda program ini turut dipadam.</span></div></div></section>` : ""}`)}`;
   const again = () => programPage(pid);
   if (!can) return;
   ACT.putProg = (frm, btn) => busy(btn, async () => { const o = formObj(frm); if (node.state) o.state = node.state; await api("PUT", `/program/${pid}`, o); toast("Program disimpan."); await again(); });
