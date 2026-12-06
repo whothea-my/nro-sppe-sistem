@@ -1847,7 +1847,8 @@ const MCACHE = new Map();
 function fitMap() {
   const svg = document.querySelector("svg.map"); if (!svg) return;
   const top = svg.getBoundingClientRect().top + window.scrollY;
-  svg.style.maxHeight = Math.max(240, window.innerHeight - top - 16) + "px";
+  // Minimum 312px (30% lebih besar daripada had lama 240px) supaya peta jelas walaupun ringkasan tindakan berada di atasnya.
+  svg.style.maxHeight = Math.max(312, window.innerHeight - top - 16) + "px";
   // Label daerah kekal saiz boleh dibaca (lebih kurang 13px di skrin) walaupun peta dikecilkan.
   const vb = svg.viewBox.baseVal, box = svg.getBoundingClientRect();
   const k = Math.max(vb.width / box.width, vb.height / box.height);
@@ -1895,7 +1896,6 @@ async function loadMap(avail) {
           <div class="figs mfigs" style="margin:8px 0"><a class="fg" href="${dh}/firma"><b>${fmt(sel.firms)}</b><span>firma peserta →</span></a><a class="fg" href="${dh}/sertai"><b>${fmt(sel.participations)}</b><span>penyertaan →</span></a>
           <a class="fg" href="${dh}/program"><b>${sel.programs.length}</b><span>program →</span></a><div class="fg"><b>${MAP_M.kpi[2](sel.avg_kpi)}</b><span>capaian KPI program</span></div>
           <div class="fg"><b>${MAP_M.prod[2](sel.avg_prod_change)}</b><span>purata perubahan produktiviti (${sel.measured} diukur)</span></div></div>
-          ${sel.sizes ? sizeBar(sel.sizes, { act: "mSz" }) : ""}
           ${sel.programs.length ? ""
             : `<p class="note"><span class="st bad">Belum ada program di daerah ini.</span> Pertimbangkan untuk perancangan program seterusnya.</p>
               ${MAPX.canAdd.length ? `<p><a class="btn sm" href="#/program">+ Tambah program</a> <span class="note">Selepas itu, tambah firma dari ${esc(sel.name)} sebagai peserta.</span></p>` : ""}`}
@@ -1903,10 +1903,10 @@ async function loadMap(avail) {
         : `<p class="note">Tekan daerah untuk melihat program dan firma.</p>
           ${isK ? `<div class="leg kleg"><span>${label}</span>${KB.map(([t], i) => `<i class="k${i}"></i><small>${t}</small>`).join("")}<i class="kx"></i><small>tiada data</small></div>`
             : `<div class="leg"><span>${label}</span>${[0, 1, 2, 3, 4].map((i) => `<i class="l${i}"></i>`).join("")}<small>rendah → tinggi (5 kumpulan ikut kedudukan)</small></div>`}
-          ${r.totals ? sizeBar(r.totals.sizes, { act: "mSzSt", title: `Profil saiz firma, ${MAP_ST[st]}` }) : ""}
 `}
         <p class="note">${fmt(tot)} firma peserta di ${MAP_ST[st]}${r.unknown ? ` · <a href="#mapNoDist" data-act="ndGo">${r.unknown} penyertaan tanpa daerah</a>` : ""}. Sempadan: ${esc(r.geo.attribution)}.</p></aside>
     </div>
+    <div class="mprof">${sel ? (sel.sizes ? sizeBar(sel.sizes, { act: "mSz", title: `Profil saiz firma, ${esc(sel.name)}` }) : "") : r.totals ? sizeBar(r.totals.sizes, { act: "mSzSt", title: `Profil saiz firma, ${MAP_ST[st]}` }) : ""}</div>
     ${sel ? (sel.programs.length ? `<section class="dlist" aria-label="Program di ${esc(sel.name)}"><div class="dlh"><h3>Program di ${esc(sel.name)} <span class="note">(${sel.programs.length})</span></h3>
         <button type="button" class="btn sm" data-act="mdist" data-d="">← Semua daerah</button></div>
       <div class="dscroll"><table class="tbl dptbl"><thead><tr><th>Program</th><th class="n">Firma di sini</th><th>Status</th><th class="n">KPI</th><th></th></tr></thead><tbody>${sel.programs.map((x) => `<tr${MAPX.cur === x.id ? ' class="on"' : ""}><td><a href="#/p/${x.id}"><b>${esc(x.code)}</b></a><div class="t1 note" title="${esc(x.name)}">${esc(x.name)}</div></td>

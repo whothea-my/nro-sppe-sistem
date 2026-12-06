@@ -1253,3 +1253,14 @@ td.dval{font-size:15px}
 .mapsec:has(.dlist) .mside .mfigs .fg{min-height:0!important;padding:8px!important;justify-content:flex-start}
 .mapsec:has(.dlist) .mside .mfigs .fg span{font-size:11.5px;line-height:1.25}
 .mapsec:has(.dlist) .mselh h3{margin:0}
+
+/* peta 70% : panel 30%, profil saiz firma penuh di bawah */
+.mapsec .mapw{grid-template-columns:minmax(0,7fr) minmax(15em,3fr);gap:var(--s4) var(--s5)}
+.mapsec:has(.dlist) svg.map{max-height:calc(62vh - 90px)}
+.mapsec .mprof{margin-top:var(--s3)}
+.mapsec .mprof:empty{display:none}
+.mapsec:has(.dlist) .mside .mfigs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mapsec:has(.dlist) .mside .mfigs .fg:last-child{grid-column:1/-1}
+.mapsec:has(.dlist) .dscroll{height:calc(36vh - 40px);min-height:220px}
+@media (max-width:760px){.mapsec .mapw{grid-template-columns:1fr}}
+.mapsec:has(.dlist) svg.map{width:100%;height:auto;min-height:0}
