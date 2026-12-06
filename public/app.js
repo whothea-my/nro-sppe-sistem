@@ -291,7 +291,7 @@ function renderNav(h) {
   navEl.className = "pn";
   navEl.innerHTML = `<div class="pill"><a class="brand" href="#/" title="Sistem Pemantauan NRO"><b>NRO</b><small>Sistem Pemantauan</small></a><span class="sep" aria-hidden="true"></span>
     <div class="links"><a href="#/"${cur("/")} title="Utama">${nic("home")}${L("Utama")}</a><a href="#/pantau"${cur("/pantau") || (h.startsWith("/s/") ? ' aria-current="page"' : "")} title="Inisiatif">${nic("target")}${L("Inisiatif")}</a>
-    <a href="#/program"${/^\/(program|firma|peta|kawasan|p\/)/.test(h) ? ' aria-current="page"' : ""} title="Program">${nic("layers")}${L("Program")}</a><a href="#/milestone"${cur("/milestone")} title="Milestone">${nic("flag")}${L("Milestone")}</a>
+    <a href="#/peta"${/^\/(program|firma|peta|kawasan|p\/)/.test(h) ? ' aria-current="page"' : ""} title="Program">${nic("layers")}${L("Program")}</a><a href="#/milestone"${cur("/milestone")} title="Milestone">${nic("flag")}${L("Milestone")}</a>
     ${mine ? `<a href="#/saya"${cur("/saya")} title="Kemas Kini">${nic("clip")}${L("Kemas Kini")}<span class="cnt kk" id="mineN" hidden></span></a>` : ""}
     ${dd(nic("gear") + L("Pentadbiran"), adm)}</div><span class="sep" aria-hidden="true"></span>
     <details class="dd srch" id="srch"><summary aria-label="Cari"><span class="si" aria-hidden="true"></span><span class="sl">Cari</span><kbd>Ctrl K</kbd></summary>
@@ -1358,7 +1358,7 @@ const ref = async () => (REFD ||= await api("GET", "/ref"));
 const opts = (list, cur, label = (x) => x, val = (x) => x, blank) =>
   (blank != null ? `<option value="">${esc(blank)}</option>` : "") + list.map((x) => `<option value="${esc(val(x))}" ${String(val(x)) === String(cur ?? "") ? "selected" : ""}>${esc(label(x))}</option>`).join("");
 const SIZE = { mikro: "Mikro", kecil: "Kecil", sederhana: "Sederhana", besar: "Besar" };
-const PSTAT = { dirancang: "none", aktif: "warn", selesai: "ok", ditangguh: "bad" };
+const PSTAT = { dirancang: "none", aktif: "info", selesai: "ok", ditangguh: "bad" };
 const chg = (v) => (v == null ? "–" : `<span class="st ${v > 0 ? "ok" : v < 0 ? "bad" : "none"}">${v > 0 ? "+" : ""}${fmt(v, 1)}%</span>`);
 
 function agencyMeta(ag, leadTxt) {
@@ -1555,7 +1555,7 @@ function secPkpi(d, can) {
 // ---------- halaman Program: semua program dalam skop pengguna ----------
 // Tab bahagian Program: Senarai · Firma · Peta (ganti menu lungsur di navigasi).
 function progTabs(cur) {
-  const t = [["/program", "Senarai program"]].concat(canFirms() ? [["/firma", "Firma peserta"]] : [], [["/peta", "Peta daerah"]]);
+  const t = [["/peta", "Peta daerah"], ["/program", "Senarai program"]].concat(canFirms() ? [["/firma", "Firma peserta"]] : []);
   return `<div class="ptab" role="tablist">${t.map(([h, l]) => `<a role="tab" href="#${h}" aria-selected="${h === cur}">${l}</a>`).join("")}</div>`;
 }
 // Bar tempoh program dengan penanda hari ini.
@@ -1599,7 +1599,7 @@ async function programsPage(cached) {
         <td>${progCell(p)}</td><td>${tline(p)}</td>
         <td class="n"><b>${fmt(p.firms)}</b>${p.target_firms ? `<small class="mute"> / ${fmt(p.target_firms)}</small>` : ""}</td>
         <td class="kpc">${p.kpis ? (p.can ? `<button type="button" class="kbtn" data-act="qProgOpen" data-p="${p.id}" data-cols="8" aria-expanded="false" title="Tekan untuk isi capaian KPI">` : `<span class="kbtn">`)
-          + `${bar(p.kpi_pct == null ? null : Math.min(p.kpi_pct, 100), null, p.kpi_pct == null ? "" : p.kpi_pct >= 80 ? "ok" : p.kpi_pct >= 50 ? "warn" : "bad")}<small>${p.kpis} KPI${p.can ? " · kemas kini" : ""}</small>` + (p.can ? "</button>" : "</span>") : `<span class="st bad">Tiada KPI</span>`}</td>
+          + `<span class="kline">${kbar(p.kpi_pct)}</span><small>${p.kpis} KPI${p.can ? " · kemas kini" : ""}</small>` + (p.can ? "</button>" : "</span>") : `<span class="st bad">Tiada KPI</span>`}</td>
         <td class="n">${p.incomplete ? `<span class="bdg bad" title="${p.incomplete} firma data belum lengkap">${fmt(p.incomplete)} firma</span>` : ""}</td><td class="n">${rmFmt(p.budget_rm)}</td></tr>`).join("")}
     </tbody></table></div>` : `${empty("layers", "Tiada program sepadan dengan tapisan")}`}`;
   ACT.newProgT = (b) => { S.pnodeOpen = !S.pnodeOpen; const box = document.getElementById("newProg"); box.hidden = !S.pnodeOpen; b.setAttribute("aria-expanded", String(S.pnodeOpen)); if (S.pnodeOpen) box.querySelector("select").focus(); fitAll(); };
@@ -1616,12 +1616,37 @@ async function programsPage(cached) {
   if (S.pnode && S.pnodeOpen) showForm();
 }
 
+// Ringkasan eksekutif di atas peta: apa yang perlu diberi perhatian sekarang (dikira daripada senarai program).
+function execSum(r) {
+  const today = ME.today, d30 = new Date(new Date(today + "T00:00:00Z").getTime() + 30 * 864e5).toISOString().slice(0, 10);
+  const P = r.programs, done = (p) => String(p.status || "").toLowerCase() === "selesai", run = P.filter((p) => !done(p));
+  const active = run.filter((p) => (!p.start_date || p.start_date <= today) && (!p.end_date || p.end_date >= today));
+  const groups = [
+    ["bad", "Lewat tarikh tamat", "program belum ditanda selesai", run.filter((p) => p.end_date && p.end_date < today), (p) => `tamat ${dmy(p.end_date)}`, null],
+    ["bad", "Tiada KPI", "program belum ada KPI SMART", P.filter((p) => !p.kpis), () => "tambah KPI", "kpi"],
+    ["warn", "KPI di bawah 50%", "capaian KPI program rendah", run.filter((p) => p.kpi_pct != null && p.kpi_pct < 50), (p) => `${p.kpi_pct}%`, null],
+    ["warn", "Data firma belum lengkap", "perlu isi data sebelum/selepas", P.filter((p) => p.incomplete > 0), (p) => `${p.incomplete} firma`, "data"],
+    ["", "Bermula dalam 30 hari", "sediakan agenda dan peserta", run.filter((p) => p.start_date && p.start_date > today && p.start_date <= d30), (p) => dmy(p.start_date), null],
+  ];
+  const need = new Set(groups.slice(0, 4).flatMap((g) => g[3].map((p) => p.id))).size;
+  const firms = P.reduce((a, p) => a + (p.firms || 0), 0), tf = P.reduce((a, p) => a + (p.target_firms || 0), 0);
+  const sorted = (l) => l.slice().sort((a, b) => (b.can ? 1 : 0) - (a.can ? 1 : 0) || String(a.end_date || a.start_date || "").localeCompare(String(b.end_date || b.start_date || "")));
+  return `<section class="xsum" aria-label="Ringkasan tindakan program">
+    <div class="xhead"><div><h2>Ringkasan tindakan</h2><p>${need ? `<b>${fmt(need)}</b> daripada ${fmt(P.length)} program perlu tindakan.` : `Tiada program perlu tindakan segera.`} ${fmt(active.length)} sedang berjalan · ${fmt(firms)}${tf ? ` / ${fmt(tf)}` : ""} firma peserta.</p></div>
+      <a class="btn sm" href="#/program">Senarai penuh →</a></div>
+    <div class="xgrid">${groups.map(([cls, t, sub, l, info, gap]) => `<div class="xcard ${l.length ? cls : "zero"}"><div class="xn"><b>${fmt(l.length)}</b><span>${t}<small>${sub}</small></span></div>
+      ${l.length ? `<ul>${sorted(l).slice(0, 3).map((p) => `<li><a href="#/p/${p.id}" title="${esc(p.name)}"><b>${esc(p.code)}</b> ${esc(p.name)}</a><small>${info(p)}</small></li>`).join("")}</ul>
+        ${l.length > 3 ? (gap ? `<a class="xmore" href="#/program" data-act="xgap" data-g="${gap}">+${l.length - 3} lagi →</a>` : `<span class="xmore">+${l.length - 3} lagi</span>`) : ""}` : `<p class="note">Tiada.</p>`}</div>`).join("")}</div></section>`;
+}
+GLOBAL.xgap = (a) => { S.pf = { teras: "", state: "", status: "", q: "", gap: a.dataset.g }; location.hash = "#/program"; };
+
 async function mapPage() {
   const [r] = await Promise.all([api("GET", "/programs"), ref()]);
   const avail = Object.keys(MAP_ST).filter((x) => r.programs.some((p) => p.state === x));
   MAPX.canAdd = r.canAdd || [];
   const canAny = r.programs.some((p) => p.can);
-  view.innerHTML = `${pstrip({ title: "Peta liputan daerah", sub: `Tekan daerah untuk melihat program di situ${canAny ? " dan kemas kini terus dari peta" : ""}.`, tabs: progTabs("/peta") })}
+  view.innerHTML = `${pstrip({ title: "Program", sub: `Apa yang perlu diberi perhatian, dan liputan program mengikut daerah. Tekan daerah untuk melihat program di situ${canAny ? " dan kemas kini terus dari peta" : ""}.`, tabs: progTabs("/peta") })}
+    ${execSum(r)}
     ${avail.length ? `<section class="mapsec"><div id="mapBox"><p class="note">Memuatkan peta…</p></div></section>`
       : `<p class="rolebox">Peta tersedia untuk Pulau Pinang, Kedah dan Perlis. Tiada program di negeri tersebut dalam skop anda.</p>`}`;
   if (avail.length) loadMap(avail);
@@ -1824,11 +1849,22 @@ GLOBAL.mapAt = (b) => { S.mst = b.dataset.s; S.mdist = b.dataset.d || null; if (
 const MAP_ST = { PNG: "Pulau Pinang", KDH: "Kedah", PLS: "Perlis" };
 const MAP_M = { kpi: ["Capaian KPI program", (d) => d.avg_kpi, (v) => (v == null ? "–" : v + "%")], firms: ["Firma peserta", (d) => d.firms, (v) => fmt(v)], programs: ["Program", (d) => d.programs.length, (v) => fmt(v)], prod: ["Purata perubahan produktiviti", (d) => d.avg_prod_change, (v) => (v == null ? "–" : (v > 0 ? "+" : "") + fmt(v, 1) + "%")] };
 const MCACHE = new Map();
+// Jalur capaian KPI yang sama untuk peta, legend, jadual dan kad: 2 tahap lemah (oren), 2 hampir sasaran (kelabu-biru cerah),
+// 2 baik (biru). Jalur 70–79% dipecah dua kerana kebanyakan daerah berada di situ.
+// Biru ↔ oren dipilih supaya mesra buta warna; tahap lemah turut ditanda "!" (bukan warna sahaja).
+const KBANDS = [["< 50%", 50], ["50–69%", 70], ["70–74%", 75], ["75–79%", 80], ["80–99%", 100], ["≥ 100%", Infinity]];
+const kband = (v) => (v == null ? -1 : KBANDS.findIndex(([, hi]) => v < hi));
+const kmark = (v) => (v != null && kband(v) <= 1 ? `<span class="kwarn" title="Capaian KPI rendah" aria-label="rendah">!</span>` : "");
+const kbar = (v) => (v == null ? `<span class="note">–</span>` : `<span class="kbar k${kband(v)}" title="${v}% daripada sasaran"><i style="width:${Math.min(v, 120) / 1.2}%"></i><u style="left:${100 / 1.2}%"></u></span><b class="kpct k${kband(v)}">${v}%</b>${kmark(v)}`);
 // Peta negeri sentiasa muat dalam skrin tanpa skrol: ketinggian dihadkan kepada ruang dari atas peta hingga bawah skrin.
 function fitMap() {
   const svg = document.querySelector("svg.map"); if (!svg) return;
   const top = svg.getBoundingClientRect().top + window.scrollY;
-  svg.style.maxHeight = Math.max(240, window.innerHeight - top - 16) + "px";
+  // Halaman peta (ada senarai di bawah): peta memenuhi kotak di sebelah kiri panel, setinggi panel kanan (minimum 380px),
+  // berskala sama (tiada herotan) dan tidak melepasi lajurnya. Halaman lain: muat dalam skrin seperti biasa.
+  const side = svg.closest(".mapsec") && document.querySelector(".mapsec .dlist") && document.querySelector(".mapsec .mside");
+  if (side) { svg.style.maxHeight = "none"; svg.style.height = Math.max(380, Math.min(side.getBoundingClientRect().height, window.innerHeight * 0.7)) + "px"; }
+  else svg.style.maxHeight = Math.max(312, window.innerHeight - top - 16) + "px";
   // Label daerah kekal saiz boleh dibaca (lebih kurang 13px di skrin) walaupun peta dikecilkan.
   const vb = svg.viewBox.baseVal, box = svg.getBoundingClientRect();
   const k = Math.max(vb.width / box.width, vb.height / box.height);
@@ -1846,11 +1882,14 @@ async function loadMap(avail) {
   // Kelas kuantil: daerah disusun dan dibahagi kepada 5 kumpulan, supaya perbezaan antara daerah kecil tetap kelihatan.
   const sorted = vals.filter((v) => metric === "prod" || v > 0).sort((p, q) => p - q);
   // Capaian KPI: warna prestasi tetap (merah < 50%, oren < 80%, hijau muda < 100%, hijau ≥ 100%). Metrik lain: 5 kumpulan ikut kedudukan.
-  const isK = metric === "kpi", KB = [["< 50%", 50], ["50–79%", 80], ["80–99%", 100], ["≥ 100%", Infinity]];
+  const isK = metric === "kpi", KB = KBANDS;
   const level = (v) => (isK ? (v == null ? -1 : KB.findIndex(([, hi]) => v < hi))
     : v == null || (metric !== "prod" && v <= 0) ? -1 : Math.min(4, Math.floor((sorted.indexOf(v) / Math.max(1, sorted.length)) * 5)));
-  const cls = (lv) => (isK ? (lv < 0 ? "kx" : "k" + lv) : "l" + lv), dark = (lv) => (isK ? lv === 0 || lv === 3 : lv >= 3);
+  const cls = (lv) => (isK ? (lv < 0 ? "kx" : "k" + lv) : "l" + lv), dark = (lv) => (isK ? lv === 0 || lv === 5 : lv >= 3);
   const D = new Map(r.districts.map((d) => [d.name, d]));
+  const wavg = (k) => { const xs = r.districts.filter((d) => d[k] != null && d.firms); const w = xs.reduce((a, d) => a + d.firms, 0); return w ? Math.round((xs.reduce((a, d) => a + d[k] * d.firms, 0) / w) * 10) / 10 : null; };
+  const stK = wavg("avg_kpi"), stP = wavg("avg_prod_change");
+  const cmp = (v, avg, u) => (v == null || avg == null ? "" : `<em class="cmp ${v >= avg ? "up" : "dn"}">${v >= avg ? "▲" : "▼"} purata ${MAP_ST[st]} ${fmt(Math.round(avg), 0)}${u === "%" ? "%" : "%"}</em>`);
   const sel = S.mdist && D.has(S.mdist) ? D.get(S.mdist) : null;
   const dh = sel ? `#/kawasan/${st}/${encodeURIComponent(sel.name)}` : "";
   const tot = r.districts.reduce((a, d) => a + d.firms, 0);
@@ -1869,30 +1908,43 @@ async function loadMap(avail) {
           return `<path d="${g.d}" class="dz ${cls(lv)}${sel && sel.name === g.name ? " on" : ""}" data-act="mdist" data-d="${esc(g.name)}" tabindex="0" role="button" aria-label="${esc(g.name)}: ${show(get(d))}"><title>${esc(g.name)}: ${show(get(d))}</title></path>`; }).join("")}
         ${(() => { const g = sel && r.geo.districts.find((x) => x.name === sel.name); return g ? `<path d="${g.d}" class="dzsel halo" aria-hidden="true"/><path d="${g.d}" class="dzsel" aria-hidden="true"/>` : ""; })()}
         ${r.geo.districts.map((g) => { const d = D.get(g.name), lv = level(get(d));
-          return `<text x="${g.cx}" y="${g.cy}" class="${dark(lv) ? "inv" : ""}" font-size="${fs}" text-anchor="middle"><tspan x="${g.cx}">${esc(g.name)}</tspan>${d && d.programs.length && get(d) != null ? `<tspan x="${g.cx}" dy="1.15em" class="v">${show(get(d))}</tspan>` : ""}</text>`; }).join("")}
+          return `<text x="${g.cx}" y="${g.cy}" class="${dark(lv) ? "inv" : ""}" font-size="${fs}" text-anchor="middle"><tspan x="${g.cx}">${esc(g.name)}</tspan>${d && d.programs.length && get(d) != null ? `<tspan x="${g.cx}" dy="1.15em" class="v">${show(get(d))}${isK && lv >= 0 && lv <= 1 ? " !" : ""}</tspan>` : ""}</text>`; }).join("")}
       </svg><div class="mtip" id="mtip" hidden></div>
       ${sel && MAPX.cur && sel.programs.some((p) => p.id === MAPX.cur && p.can) ? `<section class="mapedit" id="mapEdit" aria-live="polite"><p class="note">Memuatkan…</p></section>` : ""}</div>
-      <aside class="mside">${sel ? `<div class="mselh"><h3>${esc(sel.name)}</h3><a class="btn sm pri" href="${dh}">Baca lanjut →</a></div>
+      <aside class="mside">${sel ? `<div class="mselh"><h3>${esc(sel.name)}</h3><a class="btn sm" href="${dh}">Baca lanjut →</a></div>
           <div class="figs mfigs" style="margin:8px 0"><a class="fg" href="${dh}/firma"><b>${fmt(sel.firms)}</b><span>firma peserta →</span></a><a class="fg" href="${dh}/sertai"><b>${fmt(sel.participations)}</b><span>penyertaan →</span></a>
-          <a class="fg" href="${dh}/program"><b>${sel.programs.length}</b><span>program →</span></a><div class="fg"><b>${MAP_M.kpi[2](sel.avg_kpi)}</b><span>capaian KPI program</span></div>
-          <div class="fg"><b>${MAP_M.prod[2](sel.avg_prod_change)}</b><span>purata perubahan produktiviti (${sel.measured} diukur)</span></div></div>
-          ${sel.sizes ? sizeBar(sel.sizes, { act: "mSz" }) : ""}
-          ${sel.programs.length ? `<ul class="feed mprog">${sel.programs.map((p) => `<li><a href="#/p/${p.id}"><b>${esc(p.code)}</b> ${esc(p.name)}</a>
-              <div class="note">${p.n} firma di ${esc(sel.name)} · <span class="st ${PSTAT[p.status] || "none"}">${esc(p.status || "")}</span>${p.kpi_pct != null ? ` · KPI ${p.kpi_pct}%` : ""}</div>
-              ${p.can ? `<button class="mpbtn" data-act="mpOpen" data-p="${p.id}" aria-pressed="${MAPX.cur === p.id}">${MAPX.cur === p.id ? "Sedang dikemas kini ↙" : "Kemas kini program ini"}</button>` : ""}</li>`).join("")}</ul>`
+          <a class="fg" href="${dh}/program"><b>${sel.programs.length}</b><span>program →</span></a><div class="fg fkey"><b>${MAP_M.kpi[2](sel.avg_kpi)}${kmark(sel.avg_kpi)}</b><span>capaian KPI program${cmp(sel.avg_kpi, stK, "%")}</span></div>
+          <div class="fg"><b>${MAP_M.prod[2](sel.avg_prod_change)}</b><span>purata perubahan produktiviti (${sel.measured} diukur)${cmp(sel.avg_prod_change, stP, " mata")}</span></div></div>
+          ${sel.programs.length ? ""
             : `<p class="note"><span class="st bad">Belum ada program di daerah ini.</span> Pertimbangkan untuk perancangan program seterusnya.</p>
               ${MAPX.canAdd.length ? `<p><a class="btn sm" href="#/program">+ Tambah program</a> <span class="note">Selepas itu, tambah firma dari ${esc(sel.name)} sebagai peserta.</span></p>` : ""}`}
           <button class="btn sm" data-act="mdist" data-d="">Tutup</button>`
         : `<p class="note">Tekan daerah untuk melihat program dan firma.</p>
-          ${isK ? `<div class="leg kleg"><span>${label}</span>${KB.map(([t], i) => `<i class="k${i}"></i><small>${t}</small>`).join("")}<i class="kx"></i><small>tiada data</small></div>`
+          ${isK ? `<div class="leg kleg"><span>${label}</span>${KB.map(([t], i) => { const n = r.districts.filter((d) => level(get(d)) === i).length; return `<span class="lgi"><i class="k${i}"></i><small>${t} <b>· ${n}</b></small></span>`; }).join("")}<span class="lgi"><i class="kx"></i><small>tiada data <b>· ${r.districts.filter((d) => level(get(d)) < 0).length}</b></small></span></div>`
             : `<div class="leg"><span>${label}</span>${[0, 1, 2, 3, 4].map((i) => `<i class="l${i}"></i>`).join("")}<small>rendah → tinggi (5 kumpulan ikut kedudukan)</small></div>`}
-          ${r.totals ? sizeBar(r.totals.sizes, { act: "mSzSt", title: `Profil saiz firma, ${MAP_ST[st]}` }) : ""}
-          <table class="tbl mtbl"><tbody>${withP.sort((a, b) => (get(b) ?? -1e9) - (get(a) ?? -1e9)).map((d) => `<tr><td><button class="lnk2" data-act="mdist" data-d="${esc(d.name)}">${esc(d.name)}</button>
-              <div class="note">${d.programs.length} program · ${fmt(d.firms)} firma${shared(d) ? ` · <span title="Program yang sama turut meliputi: ${esc(shared(d).join(", "))}">dikongsi dengan ${shared(d).length} daerah</span>` : ""}</div></td><td class="n ${isK ? "kv k" + level(get(d)) : ""}">${show(get(d))}</td></tr>`).join("")}</tbody></table>
-          ${noP.length ? `<details class="nodist"><summary>${noP.length} daerah tiada program</summary><p>${noP.map((d) => `<button class="lnk2" data-act="mdist" data-d="${esc(d.name)}">${esc(d.name)}</button>`).join(" · ")}</p></details>` : ""}
-          ${isK && withP.some((d) => shared(d)) ? `<p class="note mshare">Satu program boleh meliputi beberapa daerah. Capaian KPI program dikira bagi program, jadi daerah yang berkongsi program yang sama menunjukkan nilai yang sama.</p>` : ""}`}
+`}
         <p class="note">${fmt(tot)} firma peserta di ${MAP_ST[st]}${r.unknown ? ` · <a href="#mapNoDist" data-act="ndGo">${r.unknown} penyertaan tanpa daerah</a>` : ""}. Sempadan: ${esc(r.geo.attribution)}.</p></aside>
     </div>
+    <div class="mprof">${sel ? (sel.sizes ? sizeBar(sel.sizes, { act: "mSz", title: `Profil saiz firma, ${esc(sel.name)}` }) : "") : r.totals ? sizeBar(r.totals.sizes, { act: "mSzSt", title: `Profil saiz firma, ${MAP_ST[st]}` }) : ""}</div>
+    ${sel ? (sel.programs.length ? `<section class="dlist" aria-label="Program di ${esc(sel.name)}"><div class="dlh"><h3>Program di ${esc(sel.name)} <span class="note">(${sel.programs.length})</span></h3>
+        <button type="button" class="btn sm" data-act="mdist" data-d="">← Semua daerah</button></div>
+      <div class="dscroll"><table class="tbl dptbl"><thead><tr><th>Program</th><th class="n">Firma di sini</th><th>Status</th><th>Capaian KPI</th><th></th></tr></thead><tbody>${sel.programs.map((x) => `<tr${MAPX.cur === x.id ? ' class="on"' : ""}><td><a href="#/p/${x.id}"><b>${esc(x.code)}</b></a><div class="t1 note" title="${esc(x.name)}">${esc(x.name)}</div></td>
+          <td class="n">${fmt(x.n)}</td><td><span class="st ${PSTAT[x.status] || "none"}">${esc(x.status || "–")}</span></td>
+          <td class="kcell">${kbar(x.kpi_pct)}</td>
+          <td class="n act">${x.can ? `<button class="mpbtn" data-act="mpOpen" data-p="${x.id}" aria-pressed="${MAPX.cur === x.id}">${MAPX.cur === x.id ? "Sedang dikemas kini" : "Kemas kini"}</button>` : ""}<a class="btn sm" href="#/p/${x.id}">Buka →</a></td></tr>`).join("")}</tbody></table></div></section>` : "") : (() => {
+      const lv = S.mlist === "p" ? "p" : "d", PM = new Map();
+      for (const d of withP) for (const x of d.programs) { const o = PM.get(x.id) || { ...x, dists: [], n: 0 }; o.dists.push(d.name); o.n += x.n || 0; PM.set(x.id, o); }
+      const progs = [...PM.values()].sort((a, b) => (b.kpi_pct ?? -1) - (a.kpi_pct ?? -1));
+      const kc = (v) => (v == null ? "" : v < 50 ? "c0" : v < 80 ? "c1" : "c2");
+      return `<section class="dlist" aria-label="Senarai di bawah peta"><div class="dlh"><div class="seg" role="group" aria-label="Paparan senarai"><button type="button" data-act="mlist" data-v="d" aria-pressed="${lv === "d"}">Ikut daerah (${withP.length})</button><button type="button" data-act="mlist" data-v="p" aria-pressed="${lv === "p"}">Ikut program (${progs.length})</button></div>
+        <span class="note">${lv === "d" ? `Disusun ikut ${label.toLowerCase()} · tekan daerah untuk lihat program dan firma` : `Semua program di ${MAP_ST[st]} · tekan untuk buka program`}</span></div>
+      <div class="dscroll">${lv === "p" ? `<table class="tbl dptbl"><thead><tr><th>Program</th><th>Daerah</th><th class="n">Firma</th><th>Status</th><th>Capaian KPI</th></tr></thead><tbody>${progs.map((x) => `<tr><td><a href="#/p/${x.id}"><b>${esc(x.code)}</b></a><div class="t1 note" title="${esc(x.name)}">${esc(x.name)}</div></td>
+          <td class="dd" title="${esc(x.dists.join(", "))}">${x.dists.length > 2 ? `${esc(x.dists.slice(0, 2).join(", "))} <span class="note">+${x.dists.length - 2}</span>` : esc(x.dists.join(", "))}</td><td class="n">${fmt(x.n)}</td>
+          <td><span class="st ${PSTAT[x.status] || "none"}">${esc(x.status || "–")}</span></td><td class="kcell">${kbar(x.kpi_pct)}</td></tr>`).join("")}</tbody></table>` : `
+      <ul class="dgrid">${withP.sort((a, b) => (get(b) ?? -1e9) - (get(a) ?? -1e9)).map((d, i) => `<li class="${isK ? "kb" + level(get(d)) : ""}"><button class="dtile" data-act="mdist" data-d="${esc(d.name)}"><span class="dr">${i + 1}</span><span class="dn"><b>${esc(d.name)}</b><small>${d.programs.length} program · ${fmt(d.firms)} firma${shared(d) ? ` · <span title="Program yang sama turut meliputi: ${esc(shared(d).join(", "))}">dikongsi dengan ${shared(d).length} daerah</span>` : ""}</small></span><span class="dval">${isK ? kbar(get(d)) : show(get(d))}</span></button></li>`).join("")}</ul>
+      ${noP.length ? `<details class="nodist"><summary>${noP.length} daerah tiada program</summary><p>${noP.map((d) => `<button class="lnk2" data-act="mdist" data-d="${esc(d.name)}">${esc(d.name)}</button>`).join(" · ")}</p></details>` : ""}
+      ${isK && withP.some((d) => shared(d)) ? `<p class="note mshare">Satu program boleh meliputi beberapa daerah. Capaian KPI program dikira bagi program, jadi daerah yang berkongsi program yang sama menunjukkan nilai yang sama.</p>` : ""}`}</div></section>`;
+    })()}
     ${r.unknown ? `<details class="ndd" id="mapNoDist"${S.ndOpen ? " open" : ""}><summary><b>${r.unknown} penyertaan tanpa daerah di ${MAP_ST[st]}</b> <span class="note">tidak dikira dalam peta. Tekan untuk tetapkan daerah.</span></summary><div id="ndBox"><p class="note">Memuatkan…</p></div></details>` : ""}`;
   fitMap();
   mapTip(D);
@@ -1906,6 +1958,7 @@ async function loadMap(avail) {
   if (nd) { nd.addEventListener("toggle", () => { S.ndOpen = nd.open; if (nd.open) ndLoad(); }); if (nd.open) ndLoad(); }
   ACT.ndGo = () => { const d = document.getElementById("mapNoDist"); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); } };
   ACT.mst = (b) => { S.mst = b.dataset.s; S.mdist = null; MAPX.cur = null; loadMap(avail); };
+  ACT.mlist = (b) => { S.mlist = b.dataset.v; loadMap(avail); };
   ACT.mdist = (b) => { const d = b.dataset.d || null; if (d !== S.mdist) MAPX.cur = null; S.mdist = d; loadMap(avail); };
   ACT.mmet = (b) => { S.mmet = b.dataset.v; loadMap(avail); };
   ACT.mSz = (b) => { TABS.areaId = null; location.hash = `#/kawasan/${st}/${encodeURIComponent(S.mdist)}/firma`; AREA_SZ_NEXT = b.dataset.v; };
@@ -1941,7 +1994,7 @@ function mapTip(D) {
     const d = D.get(g.dataset.d); if (!d) { tip.hidden = true; return; }
     if (tip.dataset.d !== d.name) {
       tip.dataset.d = d.name;
-      tip.innerHTML = `<b>${esc(d.name)}</b><dl><dt>Capaian KPI program</dt><dd>${MAP_M.kpi[2](d.avg_kpi)}</dd><dt>Firma peserta</dt><dd>${fmt(d.firms)}</dd><dt>Penyertaan</dt><dd>${fmt(d.participations)}</dd>
+      tip.innerHTML = `<b>${esc(d.name)}</b><dl><dt>Capaian KPI program</dt><dd><span class="tipk k${kband(d.avg_kpi)}"></span>${MAP_M.kpi[2](d.avg_kpi)}${d.avg_kpi != null ? ` <small>(${(KBANDS[kband(d.avg_kpi)] || [""])[0]})</small>` : ""}${kmark(d.avg_kpi)}</dd><dt>Firma peserta</dt><dd>${fmt(d.firms)}</dd><dt>Penyertaan</dt><dd>${fmt(d.participations)}</dd>
         <dt>Program</dt><dd>${d.programs.length}</dd><dt>Perubahan produktiviti</dt><dd>${MAP_M.prod[2](d.avg_prod_change)}</dd></dl><small>Tekan untuk butiran</small>`;
     }
     const r = wrap.getBoundingClientRect(); tip.hidden = false;
