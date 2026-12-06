@@ -624,7 +624,21 @@ select.qsel:disabled{opacity:.6}
 .fm.qkm label{flex:1 1 100%;margin:0;font-weight:700}
 .fm.qkm label small{display:block;font-weight:400;color:var(--mute)}
 .fm.qkm input{width:150px}
-.det .ms li select.qsel{margin-left:var(--s2);min-height:30px}
+.msn{font-weight:600;text-transform:none;letter-spacing:0;margin-left:6px}
+.msx{list-style:none;padding:0;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.msx li{display:grid;grid-template-columns:26px minmax(0,1fr) 104px 214px;align-items:center;gap:var(--s3);padding:10px 14px;font-size:15px}
+.msx li+li{border-top:1px solid var(--line)}
+.msx i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800;color:#fff}
+.msx li.ok i{background:var(--ok);border-color:var(--ok)}
+.msx li.late i{border-color:var(--bad)}
+.msx .mn{line-height:1.35}
+.msx li.ok .mn{color:var(--mute)}
+.msx time{font-size:var(--t-sm);color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.msx li.late time{color:var(--bad);font-weight:700}
+.msx .lw{font-size:11px;font-weight:800;color:var(--bad);background:#fde5e8;border-radius:999px;padding:1px 8px;margin-left:4px;white-space:nowrap}
+.msx .mst{justify-self:end}
+.msx select.qsel{width:204px;min-height:32px;margin:0}
+@media (max-width:640px){.msx li{grid-template-columns:26px minmax(0,1fr) auto;row-gap:6px}.msx .mst{grid-column:2/-1;justify-self:start}}
 .cal .msw{display:flex;align-items:flex-start;gap:4px}
 .cal .msw .ms{flex:1}
 .msok{flex:none;border:1px solid var(--ok);color:var(--ok);background:var(--bg);border-radius:4px;font-weight:800;line-height:1;padding:3px 6px;cursor:pointer}

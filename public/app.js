@@ -1016,7 +1016,13 @@ function det(d) {
       <div><b>Kelas</b>${esc(ME.kelas[D.kelas] || "–")}</div><div><b>Unjuran setahun</b>${D.kelas === "va" ? `nilai ditambah 2030 ${rmFmt(m.va30)} · 2035 ${rmFmt(m.va35)}` : D.kelas === "sv" ? `penjimatan sumber 2030 ${rmFmt(m.sv30)} · 2035 ${rmFmt(m.sv35)}` : "tidak diwangkan"}</div></div>`;
   } else h += `<div class="empty-f">Butiran belum diisi oleh PM atau APM. Sistem menghantar peringatan selepas tarikh akhir.</div>`;
   const ms = d.milestones || [];
-  if (ms.length) h += `<h4>Milestone</h4><ul class="ms">${ms.map((x) => `<li class="${x.status === "Selesai" ? "" : "no"}"><span>${x.status === "Selesai" ? "✓" : "○"}</span>${esc(x.name)}${x.due ? ` <span class="note">${dmy(x.due)}</span>` : ""}${c.editor ? " " + qMsStatus(x) : ""}</li>`).join("")}</ul>`;
+  if (ms.length) {
+    const today = new Date().toISOString().slice(0, 10), done = ms.filter((x) => x.status === "Selesai").length;
+    h += `<h4>Milestone <span class="msn">${done}/${ms.length} selesai</span></h4><ul class="msx">${ms.map((x) => {
+      const ok = x.status === "Selesai", late = !ok && x.due && x.due < today;
+      return `<li class="${ok ? "ok" : late ? "late" : ""}"><i aria-hidden="true">${ok ? "✓" : ""}</i><span class="mn">${esc(x.name)}${late ? ` <b class="lw">Lewat</b>` : ""}</span><time>${x.due ? dmy(x.due) : "–"}</time><span class="mst">${c.editor ? qMsStatus(x) : `<span class="st ${MS_CLS[x.status] || ""}">${esc(x.status)}</span>`}</span></li>`;
+    }).join("")}</ul>`;
+  }
   if (d.viewers) h += `<h4>Viewer (${d.viewers.length})</h4><div>${d.viewers.length ? d.viewers.map((v) => `<span class="who">${esc(v.name || v.email)}</span>`).join("") : `<span class="note">Belum ada viewer.</span>`}</div>`;
   if (d.comments) {
     const roots = d.comments.filter((x) => !x.parent_id);
