@@ -1242,3 +1242,14 @@ button.szk{cursor:pointer}button.szk:hover{border-color:var(--acc);background:va
 .dptbl thead th{position:sticky;top:-10px;background:var(--bg);z-index:1}
 td.dval{font-size:15px}
 @media (max-width:760px){.mapsec:has(.dlist) svg.map{max-height:none;width:100%}.dscroll{height:auto;max-height:70vh}}
+.dptbl td.act{white-space:nowrap}.dptbl td.act>*{margin-left:6px}.dptbl tr.on td{background:#eef4ff}
+.mapsec:has(.dlist) .mapl .mapedit{margin-top:var(--s3)}
+.dptbl .mpbtn{margin-top:0;padding:4px 12px;font-size:13px}
+.mapsec:has(.dlist) .mside .mfigs .fg{padding:8px 10px}
+.mapsec:has(.dlist) .mside .mfigs .fg b{font-size:20px}
+.mapsec:has(.dlist) .mside .mfigs .fg span{font-size:12px}
+.mapsec:has(.dlist) .mside>button[data-act=mdist]{display:none}
+.mapsec:has(.dlist) .mside .mfigs{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.mapsec:has(.dlist) .mside .mfigs .fg{min-height:0!important;padding:8px!important;justify-content:flex-start}
+.mapsec:has(.dlist) .mside .mfigs .fg span{font-size:11.5px;line-height:1.25}
+.mapsec:has(.dlist) .mselh h3{margin:0}

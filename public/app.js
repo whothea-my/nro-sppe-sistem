@@ -1896,9 +1896,7 @@ async function loadMap(avail) {
           <a class="fg" href="${dh}/program"><b>${sel.programs.length}</b><span>program →</span></a><div class="fg"><b>${MAP_M.kpi[2](sel.avg_kpi)}</b><span>capaian KPI program</span></div>
           <div class="fg"><b>${MAP_M.prod[2](sel.avg_prod_change)}</b><span>purata perubahan produktiviti (${sel.measured} diukur)</span></div></div>
           ${sel.sizes ? sizeBar(sel.sizes, { act: "mSz" }) : ""}
-          ${sel.programs.length ? `<ul class="feed mprog">${sel.programs.map((p) => `<li><a href="#/p/${p.id}"><b>${esc(p.code)}</b> ${esc(p.name)}</a>
-              <div class="note">${p.n} firma di ${esc(sel.name)} · <span class="st ${PSTAT[p.status] || "none"}">${esc(p.status || "")}</span>${p.kpi_pct != null ? ` · KPI ${p.kpi_pct}%` : ""}</div>
-              ${p.can ? `<button class="mpbtn" data-act="mpOpen" data-p="${p.id}" aria-pressed="${MAPX.cur === p.id}">${MAPX.cur === p.id ? "Sedang dikemas kini ↙" : "Kemas kini program ini"}</button>` : ""}</li>`).join("")}</ul>`
+          ${sel.programs.length ? ""
             : `<p class="note"><span class="st bad">Belum ada program di daerah ini.</span> Pertimbangkan untuk perancangan program seterusnya.</p>
               ${MAPX.canAdd.length ? `<p><a class="btn sm" href="#/program">+ Tambah program</a> <span class="note">Selepas itu, tambah firma dari ${esc(sel.name)} sebagai peserta.</span></p>` : ""}`}
           <button class="btn sm" data-act="mdist" data-d="">Tutup</button>`
@@ -1909,7 +1907,12 @@ async function loadMap(avail) {
 `}
         <p class="note">${fmt(tot)} firma peserta di ${MAP_ST[st]}${r.unknown ? ` · <a href="#mapNoDist" data-act="ndGo">${r.unknown} penyertaan tanpa daerah</a>` : ""}. Sempadan: ${esc(r.geo.attribution)}.</p></aside>
     </div>
-    ${sel ? "" : (() => {
+    ${sel ? (sel.programs.length ? `<section class="dlist" aria-label="Program di ${esc(sel.name)}"><div class="dlh"><h3>Program di ${esc(sel.name)} <span class="note">(${sel.programs.length})</span></h3>
+        <button type="button" class="btn sm" data-act="mdist" data-d="">← Semua daerah</button></div>
+      <div class="dscroll"><table class="tbl dptbl"><thead><tr><th>Program</th><th class="n">Firma di sini</th><th>Status</th><th class="n">KPI</th><th></th></tr></thead><tbody>${sel.programs.map((x) => `<tr${MAPX.cur === x.id ? ' class="on"' : ""}><td><a href="#/p/${x.id}"><b>${esc(x.code)}</b></a><div class="t1 note" title="${esc(x.name)}">${esc(x.name)}</div></td>
+          <td class="n">${fmt(x.n)}</td><td><span class="st ${PSTAT[x.status] || "none"}">${esc(x.status || "–")}</span></td>
+          <td class="n dval ${x.kpi_pct == null ? "" : x.kpi_pct < 50 ? "c0" : x.kpi_pct < 80 ? "c1" : "c2"}">${x.kpi_pct != null ? x.kpi_pct + "%" : "–"}</td>
+          <td class="n act">${x.can ? `<button class="mpbtn" data-act="mpOpen" data-p="${x.id}" aria-pressed="${MAPX.cur === x.id}">${MAPX.cur === x.id ? "Sedang dikemas kini" : "Kemas kini"}</button>` : ""}<a class="btn sm" href="#/p/${x.id}">Buka →</a></td></tr>`).join("")}</tbody></table></div></section>` : "") : (() => {
       const lv = S.mlist === "p" ? "p" : "d", PM = new Map();
       for (const d of withP) for (const x of d.programs) { const o = PM.get(x.id) || { ...x, dists: [], n: 0 }; o.dists.push(d.name); o.n += x.n || 0; PM.set(x.id, o); }
       const progs = [...PM.values()].sort((a, b) => (b.kpi_pct ?? -1) - (a.kpi_pct ?? -1));
