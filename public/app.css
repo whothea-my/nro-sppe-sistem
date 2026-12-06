@@ -1634,3 +1634,5 @@ tr.pgh{display:none !important}
   .mgt td.act:not(:has(.btn)):not(:has(.note)){border-top:0;padding-top:0;margin-top:0}
 }
 @media (max-width:640px){#bnav{top:auto;height:auto;min-height:0;max-height:none;margin:0;border:0;background-image:none;transform:none}}
+.pgmore .lnk{background:none;border:0;padding:6px 4px;color:var(--acc);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;font-size:13px;font-weight:600}
+.fitbox:has(tr.pgh) .more-s{display:none}
