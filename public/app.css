@@ -1265,3 +1265,42 @@ td.dval{font-size:15px}
 @media (max-width:760px){.mapsec .mapw{grid-template-columns:1fr}}
 .mapsec:has(.dlist) svg.map{width:100%;height:auto;min-height:0}
 .mapsec:has(.dlist) .mside>p.note:last-child{font-size:12px}
+
+/* ===== warna & bantuan visual peta (v2) ===== */
+:root{--k0:#b8460b;--k1:#f2a56d;--k2:#e6eaf0;--k3:#9fbfea;--k4:#4f8ad6;--k5:#1c4796;--info:#1f57b0;--sz0:#d9d3f2;--sz1:#a99be0;--sz2:#7462c4;--sz3:#3f2f8f}
+svg.map .dz.k0{fill:var(--k0);fill-opacity:1}svg.map .dz.k1{fill:var(--k1);fill-opacity:1}svg.map .dz.k2{fill:var(--k2);fill-opacity:1}svg.map .dz.k3{fill:var(--k3);fill-opacity:1}svg.map .dz.k4{fill:var(--k4);fill-opacity:1}
+svg.map .dz.kx{fill:#fff;fill-opacity:1;stroke:#c9cfdb}
+.leg i.k0{background:var(--k0)}.leg i.k1{background:var(--k1)}.leg i.k2{background:var(--k2)}.leg i.k3{background:var(--k3)}.leg i.k4{background:var(--k4)}.leg i.kx{background:#fff;box-shadow:inset 0 0 0 1.5px #c9cfdb}
+.leg small b{font-weight:700;color:var(--ink)}
+.kleg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.kleg>span:first-child{flex:1 1 100%}.kleg>.lgi{flex:0 0 auto}
+/* tanda tahap lemah */
+.kwarn{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--k0);color:#fff;font-size:11px;font-weight:800;margin-left:5px;vertical-align:2px;line-height:1}
+/* bar KPI kecil dengan garis sasaran 100% */
+.kbar{position:relative;display:inline-block;width:72px;height:8px;border-radius:4px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);vertical-align:middle;margin-right:8px}
+.kbar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--k3)}
+.kbar.k0 i{background:var(--k0)}.kbar.k1 i{background:var(--k1)}.kbar.k2 i{background:#9aa5b8}.kbar.k4 i{background:var(--k4)}
+.kbar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55;text-decoration:none}
+.kpct{font-variant-numeric:tabular-nums}.kpct.k0{color:var(--k0)}.kpct.k1{color:#9a4a12}.kpct.k2{color:var(--mute)}.kpct.k3,.kpct.k4{color:var(--k4)}
+td.kcell{white-space:nowrap}
+.dval{display:flex;align-items:center;font-size:18px}.dval .kbar{width:56px}
+.dtile{border-left-color:#c9cfdb}.kb0 .dtile{border-left-color:var(--k0)}.kb1 .dtile{border-left-color:var(--k1)}.kb2 .dtile{border-left-color:#9aa5b8}.kb3 .dtile{border-left-color:var(--k3)}.kb4 .dtile{border-left-color:var(--k4)}
+/* tooltip */
+.tipk{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:#c9cfdb}.tipk.k0{background:var(--k0)}.tipk.k1{background:var(--k1)}.tipk.k2{background:var(--k2)}.tipk.k3{background:var(--k3)}.tipk.k4{background:var(--k4)}
+/* status: aktif = biru */
+.st.info{color:var(--info)}
+select.qsel.info{border-left-color:var(--info);color:var(--info)}
+.ptbl select.qsel.info{background-color:#e4edfb;color:#1f4f9e}
+/* saiz firma: satu warna bertingkat (ungu) supaya tidak dikelirukan dengan warna prestasi */
+.s-mikro{background:var(--sz0)}.s-kecil{background:var(--sz1)}.s-sederhana{background:var(--sz2)}.s-besar{background:var(--sz3)}
+.szbar i+i{box-shadow:-2px 0 0 var(--bg)}
+/* kad angka daerah: perbandingan dengan purata negeri */
+.cmp{display:block;font-style:normal;font-weight:700;font-size:11.5px;margin-top:3px}.cmp.up{color:var(--k4)}.cmp.dn{color:var(--k0)}
+.mside .mfigs .fg.fkey{background:#e8f0fc!important;box-shadow:inset 0 0 0 1.5px #bcd0f0!important}
+svg.map .dz.k5{fill:var(--k5);fill-opacity:1}.leg i.k5{background:var(--k5)}.tipk.k5{background:var(--k5)}
+.leg i.k2{box-shadow:inset 0 0 0 1px #c3cad6}svg.map .dz.k2{stroke:#c3cad6}
+.kbar.k2 i{background:#b7c2d3}.kbar.k3 i{background:var(--k3)}.kbar.k4 i{background:var(--k4)}.kbar.k5 i{background:var(--k5)}
+.kpct.k2,.kpct.k3{color:#3d5a87}.kpct.k4,.kpct.k5{color:var(--k5)}
+.kb2 .dtile{border-left-color:#c3cad6}.kb3 .dtile{border-left-color:var(--k3)}.kb4 .dtile{border-left-color:var(--k4)}.kb5 .dtile{border-left-color:var(--k5)}
+.mtip dd small{display:block;font-weight:600;color:var(--mute)}
+.kleg .lgi{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin-right:6px}
+.kline{display:flex;align-items:center}
