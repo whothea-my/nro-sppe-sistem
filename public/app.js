@@ -301,6 +301,15 @@ function renderNav(h) {
     <details class="dd user"><summary class="me" aria-label="Akaun saya: ${esc(u.name || u.email)}" title="${esc(u.name || u.email)}${role ? " · " + esc(role) : ""}"><span class="av" aria-hidden="true">${esc((u.name || u.email || "?").trim()[0].toUpperCase())}</span></summary>
       <div><p class="acct"><b>${esc(u.name || "")}</b><span>${esc(u.email || "")}</span><span>${esc(role)}</span></p>${out}</div></details></div>`;
   bellInit(); srchInit(); if (mine) mineBadge();
+  // Telefon: bar menu bawah berlabel (ikon + nama), mudah dicapai dengan ibu jari.
+  let bn = document.getElementById("bnav");
+  if (!bn) { bn = document.createElement("nav"); bn.id = "bnav"; bn.setAttribute("aria-label", "Menu utama"); document.body.appendChild(bn); }
+  const bi = (href, ic, t, on, extra = "") => `<a href="${href}"${on ? ' aria-current="page"' : ""}>${nic(ic)}<span>${t}</span>${extra}</a>`;
+  bn.innerHTML = bi("#/", "home", "Utama", h === "/") + bi("#/pantau", "target", "Inisiatif", h === "/pantau" || h.startsWith("/s/"))
+    + bi("#/peta", "layers", "Program", /^\/(program|firma|peta|kawasan|p\/)/.test(h)) + bi("#/milestone", "flag", "Milestone", h === "/milestone")
+    + (mine ? bi("#/saya", "clip", "Kemas Kini", h === "/saya", `<i class="cnt kk" id="mineN2" hidden></i>`) : "")
+    + (adm.length ? `<details class="bmore"><summary${adm.some(([p]) => cur(p)) ? ' aria-current="page"' : ""}>${nic("gear")}<span>Lagi</span></summary><div>${adm.map(([p, t]) => `<a href="#${p}"${cur(p)}>${t}</a>`).join("")}</div></details>` : "");
+  bn.querySelectorAll(".bmore a").forEach((a) => a.addEventListener("click", () => (a.closest("details").open = false)));
 }
 document.addEventListener("click", (e) => { for (const d of document.querySelectorAll("nav details.dd[open], details.more[open]")) if (!d.contains(e.target)) d.open = false; });
 // Pada telefon, menu dibuka tepat di bawah navigasi (lihat --navb dalam app.css).
@@ -363,11 +372,22 @@ const unitize2 = (v) => String(v).replace(/^RM\s/, '<small class="u">RM</small>'
 function pstrip({ crumb = "", code = "", title, sub = "", figs = [], tabs = "" }) {
   return `<div class="pstrip">${crumb ? `<div class="crumb">${crumb}</div>` : ""}
     <div class="psrow"><div class="pst">${code ? `<span class="pcode">${code}</span>` : ""}<h1>${title}</h1>${sub ? `<p class="note">${sub}</p>` : ""}</div>
-      ${figs.length ? `<div class="psf">${figs.map(([v, l, tone, vz, go]) => { const inner = `${vz && "ring" in vz ? ringSvg(vz.ring, tone, vz.mid) : ""}<div class="pft"><b>${unitize2(v)}</b><span>${l}</span>${vz && vz.spark ? sparkMini(vz.spark) : ""}${go ? `<i class="pfgo">${go.label || "Lihat butiran"} →</i>` : ""}</div>`, c = `pf ${tone || ""}${vz ? " hasviz" : ""}${go ? " pfl" : ""}`;
+      ${figs.length ? `<div class="psf">${figs.map(([v, l, tone, vz, go]) => { vz = vz || autoRing(v, tone); const inner = `${vz && "ring" in vz ? ringSvg(vz.ring, tone, vz.mid) : ""}<div class="pft"><b>${unitize2(v)}</b><span>${l}</span>${vz && vz.spark ? sparkMini(vz.spark) : ""}${go ? `<i class="pfgo">${go.label || "Lihat butiran"} →</i>` : ""}</div>`, c = `pf ${tone || ""}${vz ? " hasviz" : ""}${go ? " pfl" : ""}`;
         return go && go.tab ? `<button type="button" class="${c}" data-act="ptab" data-key="${go.key}" data-k="${go.tab}">${inner}</button>` : go && go.href ? `<a class="${c}" href="${go.href}">${inner}</a>` : `<div class="${c}">${inner}</div>`; }).join("")}</div>` : ""}</div>
     ${tabs}</div>`;
 }
 
+// Setiap panel angka ada cincin: nisbah "a / b" atau peratus diisi mengikut nilai; nilai RM bertanda "RM";
+// kiraan biasa dan status teks dipaparkan sebagai cincin penuh berwarna mengikut nada panel.
+function autoRing(v, tone) {
+  const t = String(v ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ");
+  const r = t.match(/([\d][\d,.]*)\s*\/\s*([\d][\d,.]*)/);
+  if (r) { const a = Number(r[1].replace(/,/g, "")), b = Number(r[2].replace(/,/g, "")); if (b) return { ring: Math.round((a / b) * 100) }; }
+  const pc = t.match(/(-?[\d.]+)\s*%/); if (pc) return { ring: Number(pc[1]) };
+  if (/RM/.test(t)) return { ring: 100, mid: "RM" };
+  if (!/\d/.test(t)) return { ring: 100, mid: tone === "ok" ? "✓" : tone === "bad" || tone === "warn" ? "!" : "•" };
+  return { ring: 100, mid: "" };
+}
 // Visual kecil dalam angka jalur atas: cincin progres (%) dan sparkline trend bulanan (capaian vs jangkaan).
 function ringSvg(pct, tone, mid) {
   const v = Math.max(0, Math.min(100, Number(pct) || 0)), C = 2 * Math.PI * 17;
@@ -405,7 +425,7 @@ function fitBoxes() {
   const narrow = window.innerWidth < 760;
   document.querySelectorAll(".fitbox").forEach((b) => {
     if (!b.offsetParent) return;
-    if (narrow) { b.style.maxHeight = "70vh"; return; }
+    if (narrow) { b.style.maxHeight = "none"; return; }
     const top = b.getBoundingClientRect().top + window.scrollY;
     const below = Number(b.dataset.below || 0);
     b.style.maxHeight = Math.max(Number(b.dataset.min || 260), window.innerHeight - top - 16 - below) + "px";
@@ -431,7 +451,40 @@ function navH() {
   // Ruang tetap untuk navigasi (diukur dalam keadaan penuh), supaya kandungan tidak bergerak bila navigasi mengecil.
   if (!navEl.classList.contains("sc")) document.documentElement.style.setProperty("--navsp", h + "px");
 }
-function fitAll() { decorate(view); navH(); fitBoxes(); if (typeof fitMap === "function") fitMap(); }
+function fitAll() { decorate(view); cardify(view); pageTables(view); navH(); fitBoxes(); if (typeof fitMap === "function") fitMap(); }
+// Telefon: setiap sel jadual diberi label lajurnya supaya jadual boleh dipaparkan sebagai kad (lihat .cardt dalam app.css).
+function cardify(root) {
+  root.querySelectorAll("table.tbl").forEach(labelRows);
+}
+function labelRows(t) {
+  const hs = t.tHead && t.tHead.rows[0] ? [...t.tHead.rows[0].cells].flatMap((c) => Array(c.colSpan || 1).fill(c.textContent.replace(/\s+/g, " ").trim())) : [];
+  if (!hs.length || !t.tBodies[0]) return;
+  t.classList.add("cardt");
+  for (const tr of t.tBodies[0].rows) { if (tr.dataset.lb || tr.cells.length < 2) continue; tr.dataset.lb = 1; let i = 0; for (const td of tr.cells) { if (!td.hasAttribute("data-label")) td.dataset.label = hs[i] || ""; i += td.colSpan || 1; } }
+}
+// Paging: jadual panjang hanya tunjuk N baris dahulu (10 di telefon, 50 di desktop), dengan butang "Tunjuk lagi".
+function pageTables(root) { root.querySelectorAll("table.tbl").forEach((t) => paginate(t)); }
+function paginate(t, reset) {
+  const tb = t.tBodies[0]; if (!tb) return;
+  // Baris yang ditambah kemudian (muat lagi, sunting) turut dilabel dan dipaging.
+  if (!t.__pgo) { t.__pgo = new MutationObserver(() => { if (t.__pgb) return; t.__pgb = 1; requestAnimationFrame(() => { t.__pgb = 0; labelRows(t); paginate(t); }); }); t.__pgo.observe(tb, { childList: true }); }
+  const step = Number(t.dataset.step) || (innerWidth < 760 ? 10 : 50);
+  if (reset || !t.dataset.lim) t.dataset.lim = step;
+  const lim = Number(t.dataset.lim);
+  const main = [...tb.rows].filter((r) => r.cells.length > 1);
+  main.forEach((r) => r.classList.remove("pgh"));
+  const vis = main.filter((r) => !r.hidden);
+  vis.forEach((r, i) => { if (i >= lim) r.classList.add("pgh"); });
+  const host = t.closest(".fitbox") || t;
+  let more = host.nextElementSibling && host.nextElementSibling.classList.contains("pgmore") ? host.nextElementSibling : null;
+  const rest = vis.length - lim;
+  if (rest <= 0 || vis.length <= step + 5) { vis.forEach((r) => r.classList.remove("pgh")); if (more) more.remove(); return; }
+  if (!more) { more = document.createElement("div"); more.className = "pgmore"; host.after(more); }
+  more.innerHTML = `<span>${fmt(lim)} daripada ${fmt(vis.length)} dipaparkan</span><button type="button" class="btn sm">Tunjuk ${fmt(Math.min(step, rest))} lagi</button><button type="button" class="lnk">Tunjuk semua</button>`;
+  const [b1, b2] = more.querySelectorAll("button");
+  b1.onclick = () => { t.dataset.lim = lim + step; paginate(t); };
+  b2.onclick = () => { t.dataset.lim = 1e9; paginate(t); };
+}
 window.addEventListener("resize", () => { clearTimeout(window.__fa); window.__fa = setTimeout(fitAll, 120); });
 // Muat semula ukuran kotak setiap kali kandungan halaman diganti (contoh selepas simpan atau tapis).
 new MutationObserver(() => { cancelAnimationFrame(window.__fr); window.__fr = requestAnimationFrame(fitAll); }).observe(view, { childList: true });
@@ -545,8 +598,8 @@ async function mineData() {
 }
 const needsAct = (n) => !n.m.submitted || !n.m.curRep || n.m.late.lv > 0;
 async function mineBadge() {
-  const el = document.getElementById("mineN"); if (!el) return;
-  try { const c = (await mineData()).filter(needsAct).length; el.hidden = !c; el.textContent = c; el.title = c + " sub-inisiatif perlu tindakan"; } catch {}
+  if (!document.getElementById("mineN")) return;
+  try { const c = (await mineData()).filter(needsAct).length; for (const el of [document.getElementById("mineN"), document.getElementById("mineN2")]) if (el) { el.hidden = !c; el.textContent = c; el.title = c + " sub-inisiatif perlu tindakan"; } } catch {}
 }
 
 // ---------- halaman utama: tindakan seterusnya, kemas kini terkini, kemajuan teras, milestone ----------
@@ -726,7 +779,7 @@ function mgmtWire(mg) {
     view.querySelectorAll(".mfb").forEach((x) => { const on = x.dataset.f === st.f; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); });
     let n = 0; const q = st.q.trim().toLowerCase();
     tb.querySelectorAll("tbody tr").forEach((tr) => { const ok = tr.dataset.t.split(" ").includes(st.f) && (!q || tr.dataset.q.includes(q)); tr.hidden = !ok; if (ok) n++; if (!ok) { const c = tr.querySelector(".mck"); if (c) c.checked = false; } });
-    document.getElementById("mNone").hidden = n > 0; selUpd(); url();
+    document.getElementById("mNone").hidden = n > 0; paginate(tb, true); selUpd(); url();
   };
   const selUpd = () => { const n = tb.querySelectorAll(".mck:checked").length, b = view.querySelector('[data-act="mRemSel"]'); if (b) { b.disabled = !n; b.textContent = n ? `Ingatkan yang dipilih (${n})` : "Ingatkan yang dipilih"; } const l = document.getElementById("mSel"); if (l) l.textContent = n ? `${n} dipilih` : "Pilih baris untuk peringatan pukal"; };
   const q = document.getElementById("mQ"); q.value = st.q;
@@ -744,6 +797,7 @@ function mgmtWire(mg) {
     const dir = k === "pct" ? st.d : k === "late" ? -st.d : st.d;
     [...tb.tBodies[0].rows].sort((a, c) => { const x = val(a), y = val(c); return (x < y ? -1 : x > y ? 1 : 0) * dir; }).forEach((tr) => tb.tBodies[0].appendChild(tr));
     view.querySelectorAll(".srt").forEach((x) => x.setAttribute("aria-sort", x === b ? (st.d > 0 ? "ascending" : "descending") : "none"));
+    paginate(tb, true);
   };
   ACT.mOpen = (b) => mOpen(b.dataset.id, mg);
   const sendIds = async (ids, btn) => busy(btn, async () => {
