@@ -1264,3 +1264,4 @@ td.dval{font-size:15px}
 .mapsec:has(.dlist) .dscroll{height:calc(36vh - 40px);min-height:220px}
 @media (max-width:760px){.mapsec .mapw{grid-template-columns:1fr}}
 .mapsec:has(.dlist) svg.map{width:100%;height:auto;min-height:0}
+.mapsec:has(.dlist) .mside>p.note:last-child{font-size:12px}

@@ -1847,8 +1847,11 @@ const MCACHE = new Map();
 function fitMap() {
   const svg = document.querySelector("svg.map"); if (!svg) return;
   const top = svg.getBoundingClientRect().top + window.scrollY;
-  // Minimum 312px (30% lebih besar daripada had lama 240px) supaya peta jelas walaupun ringkasan tindakan berada di atasnya.
-  svg.style.maxHeight = Math.max(312, window.innerHeight - top - 16) + "px";
+  // Halaman peta (ada senarai di bawah): peta memenuhi kotak di sebelah kiri panel, setinggi panel kanan (minimum 380px),
+  // berskala sama (tiada herotan) dan tidak melepasi lajurnya. Halaman lain: muat dalam skrin seperti biasa.
+  const side = svg.closest(".mapsec") && document.querySelector(".mapsec .dlist") && document.querySelector(".mapsec .mside");
+  if (side) { svg.style.maxHeight = "none"; svg.style.height = Math.max(380, Math.min(side.getBoundingClientRect().height, window.innerHeight * 0.7)) + "px"; }
+  else svg.style.maxHeight = Math.max(312, window.innerHeight - top - 16) + "px";
   // Label daerah kekal saiz boleh dibaca (lebih kurang 13px di skrin) walaupun peta dikecilkan.
   const vb = svg.viewBox.baseVal, box = svg.getBoundingClientRect();
   const k = Math.max(vb.width / box.width, vb.height / box.height);
