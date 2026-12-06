@@ -1200,3 +1200,7 @@ button.szk{cursor:pointer}button.szk:hover{border-color:var(--acc);background:va
 .atbl .ax{white-space:nowrap;text-align:right}.atbl .ax .btn{padding:2px 8px;min-height:0;margin-left:2px}
 .atbl tr.ah td{background:var(--acc3);font-weight:800;text-align:center;letter-spacing:.02em}.atbl tr.ah .adate{width:auto;display:inline-block;min-height:0;padding:2px 6px;margin-left:8px}
 .atbl tr.k-rehat td{background:#fafbfc}.atbl tr.k-tamat .ai.t{color:var(--acc)}.atbl tr.aadd td{background:none;border-bottom:0}
+.aold{color:var(--mute);text-decoration:line-through}
+.drw.wide .drw-p{width:min(680px,100%)}
+.pprev{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 6px;padding:12px 14px;border-radius:12px;background:var(--soft)}
+.pprev span{display:block;font-size:12px;color:var(--mute)}.pprev b{font-size:16px}.pprev b.up{color:#1f6b3d}.pprev b.dn{color:#a50d26}

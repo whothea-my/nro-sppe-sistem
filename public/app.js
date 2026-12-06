@@ -1448,7 +1448,7 @@ async function programPage(pid) {
         <td>${esc(SIZE[x.size] || "–")}</td><td>${esc(x.status)}</td><td class="n">${a == null || x.base_value_added_rm == null ? "–" : fmt(a)}${x.base_year ? ` <span class="note">(${x.base_year})</span>` : ""}</td>
         <td class="n">${b == null || x.post_value_added_rm == null ? "–" : fmt(b)}${x.post_year ? ` <span class="note">(${x.post_year})</span>` : ""}</td><td class="n">${chg(x.prod_change)}</td>
         ${can ? `<td><button class="btn sm" data-act="editPart" data-x="${x.id}">Ubah</button></td>` : ""}</tr>
-        ${can ? `<tr class="edit" id="pe${x.id}" hidden><td colspan="7">${partForm(x, "putPart", `data-x="${x.id}"`)}<div class="tools"><button class="btn sm del" data-act="delPart" data-x="${x.id}">Keluarkan firma daripada program</button></div></td></tr>` : ""}`; }).join("")}
+`; }).join("")}
       </tbody></table></div>` : `${empty("building", "Belum ada firma peserta")}`}
 </section>
 `)}
@@ -1463,7 +1463,22 @@ async function programPage(pid) {
   if (!can) return;
   ACT.putProg = (frm, btn) => busy(btn, async () => { const o = formObj(frm); if (node.state) o.state = node.state; await api("PUT", `/program/${pid}`, o); toast("Program disimpan."); await again(); });
   ACT.delProg = (b) => busy(b, async () => { if (!sure(b, "padam program")) return; await api("DELETE", `/program/${pid}`); toast("Program dipadam."); location.hash = "#/s/" + p.node_id; });
-  ACT.editPart = (b) => { const r = document.getElementById("pe" + b.dataset.x); r.hidden = !r.hidden; };
+  // Ubah data firma peserta dalam panel sisi (borang penuh, tidak tersepit dalam kotak jadual).
+  ACT.editPart = (b) => {
+    const x = d.participants.find((y) => String(y.id) === b.dataset.x);
+    const { el } = sidePanel("Ubah data firma peserta", `<p class="drw-tr note">${esc(p.code)} · firma peserta</p><h2>${esc(x.firm_name)}</h2>
+      <p class="note">SSM ${esc(x.ssm_no)} · ${esc(SIZE[x.size] || "saiz belum diketahui")}</p>
+      <div class="pprev" id="pPrev"></div>
+      ${partForm(x, "putPart", `data-x="${x.id}"`)}
+      <div class="tools"><button class="btn sm del" data-act="delPart" data-x="${x.id}">Keluarkan firma daripada program</button></div>`);
+    // Pratonton produktiviti semasa menaip: sebelum, selepas dan perubahan.
+    const frm = el.querySelector("form"), num = (n) => { const v = frm.elements[n].value; return v === "" ? null : Number(v); };
+    const prev = () => { const a = num("base_value_added_rm"), ae = num("base_employees"), c = num("post_value_added_rm"), ce = num("post_employees");
+      const pa = a != null && ae > 0 ? a / ae : null, pc = c != null && ce > 0 ? c / ce : null, ch = pa && pc ? ((pc - pa) / pa) * 100 : null;
+      el.querySelector("#pPrev").innerHTML = `<div><span>Produktiviti sebelum</span><b>${pa == null ? "–" : rmFmt(Math.round(pa))}</b></div><div><span>Selepas</span><b>${pc == null ? "–" : rmFmt(Math.round(pc))}</b></div>
+        <div><span>Perubahan</span><b class="${ch == null ? "" : ch >= 0 ? "up" : "dn"}">${ch == null ? "data belum lengkap" : (ch >= 0 ? "+" : "") + ch.toFixed(1) + "%"}</b></div>`; };
+    frm.addEventListener("input", prev); prev();
+  };
   ACT.firmDrw = (b) => firmDrawer(Number(b.dataset.f), `<a href="#/program">Program</a> › <a href="#/p/${p.id}">${esc(p.code)}</a>`);
   loadEvents(p);
   // Tekan saiz dalam carta: buka tab firma dan tunjuk firma bersaiz itu sahaja.
@@ -1474,8 +1489,8 @@ async function programPage(pid) {
   ACT.actPkpi = (frm, btn) => busy(btn, async () => { await api("PUT", `/pkpi/${frm.dataset.k}`, { ...formObj(frm), only_actual: 1 }); toast("Capaian dikemas kini."); await again(); });
   ACT.delPkpi = (b) => busy(b, async () => { if (!sure(b, "padam KPI")) return; await api("DELETE", `/pkpi/${b.dataset.k}`); await again(); });
   ACT.editPkpi = (b) => { const r = document.getElementById("pk" + b.dataset.k); r.hidden = !r.hidden; };
-  ACT.putPart = (frm, btn) => busy(btn, async () => { await api("PUT", `/participant/${frm.dataset.x}`, formObj(frm)); toast("Disimpan."); await again(); });
-  ACT.delPart = (b) => busy(b, async () => { if (!sure(b, "keluarkan")) return; await api("DELETE", `/participant/${b.dataset.x}`); await again(); });
+  ACT.putPart = (frm, btn) => busy(btn, async () => { await api("PUT", `/participant/${frm.dataset.x}`, formObj(frm)); GLOBAL.drwX && GLOBAL.drwX(); toast("Data firma peserta disimpan."); await again(); });
+  ACT.delPart = (b) => busy(b, async () => { if (!sure(b, "keluarkan")) return; await api("DELETE", `/participant/${b.dataset.x}`); GLOBAL.drwX && GLOBAL.drwX(); toast("Firma dikeluarkan daripada program."); await again(); });
   const inProg = new Set(d.participants.map((x) => x.firm_id));
   ACT.findFirm = (frm, btn) => busy(btn, async () => {
     S.ffq = { pid, q: frm.elements.q.value.trim() };
@@ -1960,7 +1975,25 @@ async function auditPage() {
   const A = (S.au ||= { q: "", action: "", from: "", to: "", page: 0 });
   const qs = new URLSearchParams(Object.entries(A).filter(([, v]) => v !== "" && v != null));
   const r = await api("GET", "/audit?" + qs);
-  const det = (x) => { if (!x.detail) return ""; try { const d = JSON.parse(x.detail); if (d.y && d.m) return `${ME.months[d.m - 1]} ${d.y}: ${fmt(d.v, 2)}`; return Object.entries(d).map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join(" · "); } catch { return x.detail; } };
+  // Butiran audit: nilai lama (dipotong) → nilai baharu bagi setiap medan yang berubah.
+  const AL = { firm: "firma", kpi: "KPI", program: "program", name: "nama", unit: "unit", type: "jenis", kind: "kategori", direction: "arah", baseline: "nilai asas", baseline_year: "tahun asas", source: "sumber", due: "tarikh", status: "status", code: "kod",
+    agency_code: "agensi", state: "negeri", delivery: "kaedah", description: "penerangan", start_date: "tarikh mula", end_date: "tarikh tamat", budget_rm: "bajet (RM)", target_firms: "sasaran firma",
+    joined_on: "tarikh sertai", base_year: "tahun asas", base_sales_rm: "jualan asas (RM)", base_value_added_rm: "nilai ditambah asas (RM)", base_employees: "pekerja asas", post_year: "tahun selepas",
+    post_sales_rm: "jualan selepas (RM)", post_value_added_rm: "nilai ditambah selepas (RM)", post_employees: "pekerja selepas", note: "nota", target: "sasaran", measure: "cara ukur", link_kpi_id: "KPI dipautkan",
+    ssm_no: "SSM", district: "daerah", msic_section: "seksyen MSIC", msic_code: "kod MSIC", sector_group: "sektor", size: "saiz", employees: "pekerja", annual_sales_rm: "jualan tahunan (RM)", bumiputera: "bumiputera" };
+  const av = (v) => (v == null || v === "" ? "–" : typeof v === "number" ? fmt(v, 2) : esc(String(v).length > 60 ? String(v).slice(0, 57) + "…" : String(v)));
+  const ft = (a, b) => `<s class="aold">${av(a)}</s> → <b>${av(b)}</b>`;
+  const det = (x) => {
+    if (!x.detail) return "";
+    let d; try { d = JSON.parse(x.detail); } catch { return esc(x.detail); }
+    if (!d || typeof d !== "object") return esc(String(d));
+    if (d.y && d.m) return `${ME.months[d.m - 1]} ${d.y}: ${d.from != null ? ft(d.from, d.v ?? "dipadam") : `<b>${av(d.v)}</b>`}`;
+    const { chg, from, to, pid, ...rest } = d;
+    const out = Object.entries(rest).filter(([, v]) => v != null && v !== "").map(([k, v]) => `${esc(AL[k] || k)}: ${typeof v === "object" ? esc(JSON.stringify(v)) : esc(String(v))}`);
+    if (from !== undefined || to !== undefined) out.push(ft(from, to));
+    if (chg) out.push(...Object.entries(chg).map(([k, [a, b]]) => `${esc(AL[k] || k)}: ${ft(a, b)}`));
+    return out.join("<br>");
+  };
   const target = (x) => x.kpi ? `<a href="#/s/${x.kpi.node_id}">${esc(x.kpi.node_id)}</a> · ${esc(x.kpi.name)}` : x.entity === "node" ? `<a href="#/s/${esc(x.entity_id)}">${esc(x.entity_id)}</a>` : `${esc(x.entity || "")} ${esc(x.entity_id || "")}`;
   const pages = Math.ceil(r.total / r.size);
   view.innerHTML = `<h1>Log audit</h1>
@@ -1973,7 +2006,7 @@ async function auditPage() {
       <div style="flex:0"><button class="btn pri" type="submit">Tapis</button></div></form>
     <p class="note">${fmt(r.total)} rekod${pages > 1 ? ` · halaman ${r.page + 1} daripada ${pages}` : ""}</p>
     ${r.rows.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Masa</th><th>Pengguna</th><th>Tindakan</th><th>Item</th><th>Butiran</th></tr></thead><tbody>
-      ${r.rows.map((x) => `<tr><td style="white-space:nowrap">${dmyt(x.at)}</td><td>${esc(x.name || "Sistem")}<div class="note">${esc(x.email || "")}</div></td><td><b>${esc(x.action)}</b></td><td>${target(x)}</td><td class="note">${esc(det(x))}</td></tr>`).join("")}
+      ${r.rows.map((x) => `<tr><td style="white-space:nowrap">${dmyt(x.at)}</td><td>${esc(x.name || "Sistem")}<div class="note">${esc(x.email || "")}</div></td><td><b>${esc(x.action)}</b></td><td>${target(x)}</td><td class="note">${det(x)}</td></tr>`).join("")}
     </tbody></table></div>` : `${empty("list", "Tiada rekod")}`}
     ${pages > 1 ? `<div class="tools">${r.page > 0 ? `<button class="btn sm" data-act="aupg" data-p="${r.page - 1}">‹ Sebelum</button>` : ""}${r.page + 1 < pages ? `<button class="btn sm" data-act="aupg" data-p="${r.page + 1}">Seterusnya ›</button>` : ""}</div>` : ""}`;
   ACT.auq = (f) => { Object.assign(A, formObj(f), { page: 0 }); auditPage(); };
@@ -1998,6 +2031,19 @@ function firmForm(f, R, form, extra, admin) {
     <label><input type="checkbox" name="bumiputera" value="1" ${f.bumiputera ? "checked" : ""}> Syarikat Bumiputera</label>
     <p class="note">Saiz (mikro, kecil, sederhana, besar) dikira automatik ikut definisi PKS SME Corp: jualan atau pekerja, yang mana lebih kecil.${admin ? "" : " Butiran hubungan direkod oleh Sekretariat sahaja (PDPA)."}</p>
     <div class="tools"><button class="btn pri" type="submit">${f.id ? "Simpan firma" : "Daftar firma"}</button></div></form>`;
+}
+
+// Panel sisi generik (borang ubah dll.): guna bekas yang sama dengan profil firma.
+function sidePanel(label, html) {
+  let d = document.getElementById("drw");
+  if (!d) { d = document.createElement("div"); d.id = "drw"; document.body.appendChild(d); }
+  d.className = "drw on wide"; d.innerHTML = `<div class="drw-bg" data-act="drwX"></div><aside class="drw-p" role="dialog" aria-modal="true" aria-label="${esc(label)}"><button class="drw-x" type="button" data-act="drwX" aria-label="Tutup">×</button>${html}</aside>`;
+  const close = () => { d.className = "drw"; document.removeEventListener("keydown", esc1); };
+  const esc1 = (e) => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", esc1);
+  GLOBAL.drwX = close;
+  setTimeout(() => d.querySelector(".drw-p input:not([type=hidden]), .drw-p select")?.focus(), 300);
+  return { el: d.querySelector(".drw-p"), close };
 }
 
 // Panel profil firma di sisi: maklumat firma, semua program disertai, data sebelum/selepas.
