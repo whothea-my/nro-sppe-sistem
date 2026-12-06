@@ -291,7 +291,7 @@ function renderNav(h) {
   navEl.className = "pn";
   navEl.innerHTML = `<div class="pill"><a class="brand" href="#/" title="Sistem Pemantauan NRO"><b>NRO</b><small>Sistem Pemantauan</small></a><span class="sep" aria-hidden="true"></span>
     <div class="links"><a href="#/"${cur("/")} title="Utama">${nic("home")}${L("Utama")}</a><a href="#/pantau"${cur("/pantau") || (h.startsWith("/s/") ? ' aria-current="page"' : "")} title="Inisiatif">${nic("target")}${L("Inisiatif")}</a>
-    <a href="#/program"${/^\/(program|firma|peta|kawasan|p\/)/.test(h) ? ' aria-current="page"' : ""} title="Program">${nic("layers")}${L("Program")}</a><a href="#/milestone"${cur("/milestone")} title="Milestone">${nic("flag")}${L("Milestone")}</a>
+    <a href="#/peta"${/^\/(program|firma|peta|kawasan|p\/)/.test(h) ? ' aria-current="page"' : ""} title="Program">${nic("layers")}${L("Program")}</a><a href="#/milestone"${cur("/milestone")} title="Milestone">${nic("flag")}${L("Milestone")}</a>
     ${mine ? `<a href="#/saya"${cur("/saya")} title="Kemas Kini">${nic("clip")}${L("Kemas Kini")}<span class="cnt kk" id="mineN" hidden></span></a>` : ""}
     ${dd(nic("gear") + L("Pentadbiran"), adm)}</div><span class="sep" aria-hidden="true"></span>
     <details class="dd srch" id="srch"><summary aria-label="Cari"><span class="si" aria-hidden="true"></span><span class="sl">Cari</span><kbd>Ctrl K</kbd></summary>
@@ -1549,7 +1549,7 @@ function secPkpi(d, can) {
 // ---------- halaman Program: semua program dalam skop pengguna ----------
 // Tab bahagian Program: Senarai · Firma · Peta (ganti menu lungsur di navigasi).
 function progTabs(cur) {
-  const t = [["/program", "Senarai program"]].concat(canFirms() ? [["/firma", "Firma peserta"]] : [], [["/peta", "Peta daerah"]]);
+  const t = [["/peta", "Peta daerah"], ["/program", "Senarai program"]].concat(canFirms() ? [["/firma", "Firma peserta"]] : []);
   return `<div class="ptab" role="tablist">${t.map(([h, l]) => `<a role="tab" href="#${h}" aria-selected="${h === cur}">${l}</a>`).join("")}</div>`;
 }
 // Bar tempoh program dengan penanda hari ini.
@@ -1610,12 +1610,37 @@ async function programsPage(cached) {
   if (S.pnode && S.pnodeOpen) showForm();
 }
 
+// Ringkasan eksekutif di atas peta: apa yang perlu diberi perhatian sekarang (dikira daripada senarai program).
+function execSum(r) {
+  const today = ME.today, d30 = new Date(new Date(today + "T00:00:00Z").getTime() + 30 * 864e5).toISOString().slice(0, 10);
+  const P = r.programs, done = (p) => String(p.status || "").toLowerCase() === "selesai", run = P.filter((p) => !done(p));
+  const active = run.filter((p) => (!p.start_date || p.start_date <= today) && (!p.end_date || p.end_date >= today));
+  const groups = [
+    ["bad", "Lewat tarikh tamat", "program belum ditanda selesai", run.filter((p) => p.end_date && p.end_date < today), (p) => `tamat ${dmy(p.end_date)}`, null],
+    ["bad", "Tiada KPI", "program belum ada KPI SMART", P.filter((p) => !p.kpis), () => "tambah KPI", "kpi"],
+    ["warn", "KPI di bawah 50%", "capaian KPI program rendah", run.filter((p) => p.kpi_pct != null && p.kpi_pct < 50), (p) => `${p.kpi_pct}%`, null],
+    ["warn", "Data firma belum lengkap", "perlu isi data sebelum/selepas", P.filter((p) => p.incomplete > 0), (p) => `${p.incomplete} firma`, "data"],
+    ["", "Bermula dalam 30 hari", "sediakan agenda dan peserta", run.filter((p) => p.start_date && p.start_date > today && p.start_date <= d30), (p) => dmy(p.start_date), null],
+  ];
+  const need = new Set(groups.slice(0, 4).flatMap((g) => g[3].map((p) => p.id))).size;
+  const firms = P.reduce((a, p) => a + (p.firms || 0), 0), tf = P.reduce((a, p) => a + (p.target_firms || 0), 0);
+  const sorted = (l) => l.slice().sort((a, b) => (b.can ? 1 : 0) - (a.can ? 1 : 0) || String(a.end_date || a.start_date || "").localeCompare(String(b.end_date || b.start_date || "")));
+  return `<section class="xsum" aria-label="Ringkasan tindakan program">
+    <div class="xhead"><div><h2>Ringkasan tindakan</h2><p>${need ? `<b>${fmt(need)}</b> daripada ${fmt(P.length)} program perlu tindakan.` : `Tiada program perlu tindakan segera.`} ${fmt(active.length)} sedang berjalan · ${fmt(firms)}${tf ? ` / ${fmt(tf)}` : ""} firma peserta.</p></div>
+      <a class="btn sm" href="#/program">Senarai penuh →</a></div>
+    <div class="xgrid">${groups.map(([cls, t, sub, l, info, gap]) => `<div class="xcard ${l.length ? cls : "zero"}"><div class="xn"><b>${fmt(l.length)}</b><span>${t}<small>${sub}</small></span></div>
+      ${l.length ? `<ul>${sorted(l).slice(0, 3).map((p) => `<li><a href="#/p/${p.id}" title="${esc(p.name)}"><b>${esc(p.code)}</b> ${esc(p.name)}</a><small>${info(p)}</small></li>`).join("")}</ul>
+        ${l.length > 3 ? (gap ? `<a class="xmore" href="#/program" data-act="xgap" data-g="${gap}">+${l.length - 3} lagi →</a>` : `<span class="xmore">+${l.length - 3} lagi</span>`) : ""}` : `<p class="note">Tiada.</p>`}</div>`).join("")}</div></section>`;
+}
+GLOBAL.xgap = (a) => { S.pf = { teras: "", state: "", status: "", q: "", gap: a.dataset.g }; location.hash = "#/program"; };
+
 async function mapPage() {
   const [r] = await Promise.all([api("GET", "/programs"), ref()]);
   const avail = Object.keys(MAP_ST).filter((x) => r.programs.some((p) => p.state === x));
   MAPX.canAdd = r.canAdd || [];
   const canAny = r.programs.some((p) => p.can);
-  view.innerHTML = `${pstrip({ title: "Peta liputan daerah", sub: `Tekan daerah untuk melihat program di situ${canAny ? " dan kemas kini terus dari peta" : ""}.`, tabs: progTabs("/peta") })}
+  view.innerHTML = `${pstrip({ title: "Program", sub: `Apa yang perlu diberi perhatian, dan liputan program mengikut daerah. Tekan daerah untuk melihat program di situ${canAny ? " dan kemas kini terus dari peta" : ""}.`, tabs: progTabs("/peta") })}
+    ${execSum(r)}
     ${avail.length ? `<section class="mapsec"><div id="mapBox"><p class="note">Memuatkan peta…</p></div></section>`
       : `<p class="rolebox">Peta tersedia untuk Pulau Pinang, Kedah dan Perlis. Tiada program di negeri tersebut dalam skop anda.</p>`}`;
   if (avail.length) loadMap(avail);
