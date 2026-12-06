@@ -1906,12 +1906,23 @@ async function loadMap(avail) {
           ${isK ? `<div class="leg kleg"><span>${label}</span>${KB.map(([t], i) => `<i class="k${i}"></i><small>${t}</small>`).join("")}<i class="kx"></i><small>tiada data</small></div>`
             : `<div class="leg"><span>${label}</span>${[0, 1, 2, 3, 4].map((i) => `<i class="l${i}"></i>`).join("")}<small>rendah → tinggi (5 kumpulan ikut kedudukan)</small></div>`}
           ${r.totals ? sizeBar(r.totals.sizes, { act: "mSzSt", title: `Profil saiz firma, ${MAP_ST[st]}` }) : ""}
-          <table class="tbl mtbl"><tbody>${withP.sort((a, b) => (get(b) ?? -1e9) - (get(a) ?? -1e9)).map((d) => `<tr><td><button class="lnk2" data-act="mdist" data-d="${esc(d.name)}">${esc(d.name)}</button>
-              <div class="note">${d.programs.length} program · ${fmt(d.firms)} firma${shared(d) ? ` · <span title="Program yang sama turut meliputi: ${esc(shared(d).join(", "))}">dikongsi dengan ${shared(d).length} daerah</span>` : ""}</div></td><td class="n ${isK ? "kv k" + level(get(d)) : ""}">${show(get(d))}</td></tr>`).join("")}</tbody></table>
-          ${noP.length ? `<details class="nodist"><summary>${noP.length} daerah tiada program</summary><p>${noP.map((d) => `<button class="lnk2" data-act="mdist" data-d="${esc(d.name)}">${esc(d.name)}</button>`).join(" · ")}</p></details>` : ""}
-          ${isK && withP.some((d) => shared(d)) ? `<p class="note mshare">Satu program boleh meliputi beberapa daerah. Capaian KPI program dikira bagi program, jadi daerah yang berkongsi program yang sama menunjukkan nilai yang sama.</p>` : ""}`}
+`}
         <p class="note">${fmt(tot)} firma peserta di ${MAP_ST[st]}${r.unknown ? ` · <a href="#mapNoDist" data-act="ndGo">${r.unknown} penyertaan tanpa daerah</a>` : ""}. Sempadan: ${esc(r.geo.attribution)}.</p></aside>
     </div>
+    ${sel ? "" : (() => {
+      const lv = S.mlist === "p" ? "p" : "d", PM = new Map();
+      for (const d of withP) for (const x of d.programs) { const o = PM.get(x.id) || { ...x, dists: [], n: 0 }; o.dists.push(d.name); o.n += x.n || 0; PM.set(x.id, o); }
+      const progs = [...PM.values()].sort((a, b) => (b.kpi_pct ?? -1) - (a.kpi_pct ?? -1));
+      const kc = (v) => (v == null ? "" : v < 50 ? "c0" : v < 80 ? "c1" : "c2");
+      return `<section class="dlist" aria-label="Senarai di bawah peta"><div class="dlh"><div class="seg" role="group" aria-label="Paparan senarai"><button type="button" data-act="mlist" data-v="d" aria-pressed="${lv === "d"}">Ikut daerah (${withP.length})</button><button type="button" data-act="mlist" data-v="p" aria-pressed="${lv === "p"}">Ikut program (${progs.length})</button></div>
+        <span class="note">${lv === "d" ? `Disusun ikut ${label.toLowerCase()} · tekan daerah untuk lihat program dan firma` : `Semua program di ${MAP_ST[st]} · tekan untuk buka program`}</span></div>
+      <div class="dscroll">${lv === "p" ? `<table class="tbl dptbl"><thead><tr><th>Program</th><th>Daerah</th><th class="n">Firma</th><th>Status</th><th class="n">KPI</th></tr></thead><tbody>${progs.map((x) => `<tr><td><a href="#/p/${x.id}"><b>${esc(x.code)}</b></a><div class="t1 note" title="${esc(x.name)}">${esc(x.name)}</div></td>
+          <td class="dd" title="${esc(x.dists.join(", "))}">${x.dists.length > 2 ? `${esc(x.dists.slice(0, 2).join(", "))} <span class="note">+${x.dists.length - 2}</span>` : esc(x.dists.join(", "))}</td><td class="n">${fmt(x.n)}</td>
+          <td><span class="st ${PSTAT[x.status] || "none"}">${esc(x.status || "–")}</span></td><td class="n dval ${kc(x.kpi_pct)}">${x.kpi_pct != null ? x.kpi_pct + "%" : "–"}</td></tr>`).join("")}</tbody></table>` : `
+      <ul class="dgrid">${withP.sort((a, b) => (get(b) ?? -1e9) - (get(a) ?? -1e9)).map((d, i) => `<li class="${isK ? "kb" + level(get(d)) : ""}"><button class="dtile" data-act="mdist" data-d="${esc(d.name)}"><span class="dr">${i + 1}</span><span class="dn"><b>${esc(d.name)}</b><small>${d.programs.length} program · ${fmt(d.firms)} firma${shared(d) ? ` · <span title="Program yang sama turut meliputi: ${esc(shared(d).join(", "))}">dikongsi dengan ${shared(d).length} daerah</span>` : ""}</small></span><span class="dval ${isK ? "c" + level(get(d)) : ""}">${show(get(d))}</span></button></li>`).join("")}</ul>
+      ${noP.length ? `<details class="nodist"><summary>${noP.length} daerah tiada program</summary><p>${noP.map((d) => `<button class="lnk2" data-act="mdist" data-d="${esc(d.name)}">${esc(d.name)}</button>`).join(" · ")}</p></details>` : ""}
+      ${isK && withP.some((d) => shared(d)) ? `<p class="note mshare">Satu program boleh meliputi beberapa daerah. Capaian KPI program dikira bagi program, jadi daerah yang berkongsi program yang sama menunjukkan nilai yang sama.</p>` : ""}`}</div></section>`;
+    })()}
     ${r.unknown ? `<details class="ndd" id="mapNoDist"${S.ndOpen ? " open" : ""}><summary><b>${r.unknown} penyertaan tanpa daerah di ${MAP_ST[st]}</b> <span class="note">tidak dikira dalam peta. Tekan untuk tetapkan daerah.</span></summary><div id="ndBox"><p class="note">Memuatkan…</p></div></details>` : ""}`;
   fitMap();
   mapTip(D);
@@ -1925,6 +1936,7 @@ async function loadMap(avail) {
   if (nd) { nd.addEventListener("toggle", () => { S.ndOpen = nd.open; if (nd.open) ndLoad(); }); if (nd.open) ndLoad(); }
   ACT.ndGo = () => { const d = document.getElementById("mapNoDist"); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); } };
   ACT.mst = (b) => { S.mst = b.dataset.s; S.mdist = null; MAPX.cur = null; loadMap(avail); };
+  ACT.mlist = (b) => { S.mlist = b.dataset.v; loadMap(avail); };
   ACT.mdist = (b) => { const d = b.dataset.d || null; if (d !== S.mdist) MAPX.cur = null; S.mdist = d; loadMap(avail); };
   ACT.mmet = (b) => { S.mmet = b.dataset.v; loadMap(avail); };
   ACT.mSz = (b) => { TABS.areaId = null; location.hash = `#/kawasan/${st}/${encodeURIComponent(S.mdist)}/firma`; AREA_SZ_NEXT = b.dataset.v; };

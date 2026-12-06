@@ -1219,3 +1219,26 @@ button.szk{cursor:pointer}button.szk:hover{border-color:var(--acc);background:va
 .xcard li a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;color:var(--ink)}.xcard li small{white-space:nowrap;color:var(--mute);flex:none}
 .xcard .note{margin:10px 0 0;font-size:13px}.xmore{display:inline-block;margin-top:6px;font-size:12.5px;font-weight:700;color:var(--mute)}a.xmore{color:var(--acc)}
 @media (max-width:640px){.xhead{flex-direction:column}.xgrid{grid-template-columns:1fr}.xcard.zero ul,.xcard.zero .note{display:none}}
+
+/* senarai daerah di bawah peta (paparan lebih luas) */
+.dlist{margin-top:var(--s4);border-top:1px solid var(--line);padding-top:var(--s4)}
+.dlh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}.dlh h3{margin:0;font-size:17px}
+.dgrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.dtile{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;background:var(--soft);border:1px solid var(--line);border-left:5px solid var(--mute);border-radius:12px;padding:10px 14px;cursor:pointer;font:inherit;color:var(--ink)}
+.dtile:hover,.dtile:focus-visible{background:var(--bg);box-shadow:var(--shadow)}
+.dr{width:26px;height:26px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--mute)}
+.dn{min-width:0}.dn b{display:block;font-size:15px}.dn small{display:block;color:var(--mute);font-size:12.5px;line-height:1.35}
+.dval{font-size:20px;font-weight:800;white-space:nowrap}
+.kb0 .dtile{border-left-color:#c8102e}.kb1 .dtile{border-left-color:#e3a21a}.kb2 .dtile{border-left-color:#7cc49a}.kb3 .dtile{border-left-color:#1f7a45}
+.dval.c0{color:#c8102e}.dval.c1{color:#9a6a00}.dval.c2,.dval.c3{color:var(--ok)}
+@media (max-width:640px){.dgrid{grid-template-columns:1fr}}
+.dlist .mshare{margin-top:12px}
+
+/* peta satu skrin: separuh atas peta, separuh bawah senarai */
+.mapsec:has(.dlist) svg.map{max-height:calc(46vh - 60px);width:auto;max-width:100%;margin:0 auto;overflow:visible}
+.dlist .dlh{justify-content:space-between}
+.dscroll{height:calc(42vh - 40px);min-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.dptbl{margin:0}.dptbl td{vertical-align:top}.dptbl .t1{max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dptbl .dd{font-size:13px;max-width:220px}
+.dptbl thead th{position:sticky;top:-10px;background:var(--bg);z-index:1}
+td.dval{font-size:15px}
+@media (max-width:760px){.mapsec:has(.dlist) svg.map{max-height:none;width:100%}.dscroll{height:auto;max-height:70vh}}
