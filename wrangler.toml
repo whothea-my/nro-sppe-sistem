@@ -20,4 +20,5 @@ database_id = "3ef793ee-f5b5-440a-9f50-e8cef270950a"
 APP_URL = "https://nro-sppe-mpb-sistem.pemantauan.workers.dev"   # alamat Worker (subdomain akaun: pemantauan)
 ADMIN_EMAILS = "GANTI@mpc.gov.my"                           # Langkah 1: e-mel Sekretariat nasional, dipisah koma
 DEMO_LOGIN = "1"                                            # "1" = mod demo (data rekaan). Buang baris ini bila guna data sebenar.
-# Rahsia (JANGAN tulis di sini): SESSION_SECRET, CRON_KEY, DEMO_CODE -> `npx wrangler secret put NAMA`
+NASIONAL_URL = "https://halatuju-2035.pages.dev/api/wilayah/terima"   # penerima ringkasan nasional (Halatuju 2035). Rahsia NASIONAL_KEY ditetapkan di Cloudflare.
+# Rahsia (JANGAN tulis di sini): SESSION_SECRET, CRON_KEY, DEMO_CODE, NASIONAL_KEY -> `npx wrangler secret put NAMA`
