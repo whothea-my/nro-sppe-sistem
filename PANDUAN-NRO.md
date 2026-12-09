@@ -262,6 +262,17 @@ npx wrangler deploy
 
 ---
 
+## Sambungan nasional (Halatuju 2035)
+
+Sistem NRO menghantar ringkasan inisiatif negeri (Perlis, Kedah, Pulau Pinang) ke sistem nasional Halatuju 2035 setiap hari selepas cron 9:00 pagi. Ia dipaparkan di Halatuju dalam **Struktur › Negeri**. Yang dihantar: capaian KPI utama, status, laporan lewat, milestone dan bilangan program/firma. Tiada nama atau e-mel pegawai, tiada data firma individu.
+
+1. Jana satu rahsia panjang (contoh `openssl rand -hex 32`). Nilai yang **sama** dipasang di kedua-dua sistem.
+2. Halatuju (Cloudflare Pages › halatuju2035 › Settings › Variables and Secrets): tambah rahsia `WILAYAH_KEY_NRO`.
+3. Worker NRO: `npx wrangler secret put NASIONAL_KEY` (nilai sama), dan tambah pemboleh ubah `NASIONAL_URL = "https://halatuju-2035.pages.dev/api/wilayah/terima"` dalam `wrangler.toml` › `[vars]`.
+4. `npx wrangler deploy`. Log masuk sebagai Sekretariat › Pentadbiran › **Hantar ke Nasional** › **Hantar sekarang**.
+
+Jika `NASIONAL_URL` atau `NASIONAL_KEY` tiada, penghantaran dilangkau tanpa ralat. Setiap penghantaran direkod dalam log audit.
+
 ## Rujukan pantas
 
 | Mahu | Arahan |
