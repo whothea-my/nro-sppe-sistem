@@ -281,7 +281,7 @@ function renderNav(h) {
   const dd = (label, items, id) => items.length ? `<details class="dd"${id ? ` id="${id}"` : ""}><summary${items.some(([p]) => cur(p)) ? ' aria-current="page"' : ""}>${label}<span class="car" aria-hidden="true">${nic("chev")}</span></summary><div>${items.map(([p, t]) => `<a href="#${p}"${cur(p)}>${t}</a>`).join("")}</div></details>` : "";
   const adm = [];
   if (u.is_admin) adm.push(["/admin/lantik", "Pelantikan & pengguna"], ["/peringatan", "Peringatan"]);
-  if (u.is_admin) adm.push(["/admin/nasional", "Hantar ke Nasional"]);
+  if (u.is_admin) adm.push(["/admin/nasional", "Sambungan Nasional"]);
   else if (u.canRemind) adm.push(["/peringatan", "Peringatan e-mel"]);
   if (u.national) adm.push(["/admin/audit", "Log audit"]);
   const mine = myNodeIds().size > 0;
@@ -2534,25 +2534,19 @@ async function appointments() {
 async function nasional() {
   const r = await api("GET", "/admin/nasional"), p = r.pratonton, it = p.items;
   const ton = (t) => (t === "ok" ? "ok" : t === "bad" ? "bad" : t === "warn" ? "warn" : "none");
-  view.innerHTML = `<h1>Hantar ke Nasional</h1>
-    <p class="lead">Ringkasan inisiatif negeri ${esc(p.wilayah)} dihantar ke sistem nasional <b>Halatuju 2035</b> setiap hari selepas 9:00 pagi, dan bila anda tekan butang di bawah. Ia dipaparkan di Halatuju dalam <b>Struktur › Negeri</b> bagi setiap negeri.
+  view.innerHTML = `<h1>Sambungan Nasional</h1>
+    <p class="lead">Ringkasan inisiatif negeri ${esc(p.wilayah)} dihantar <b>secara automatik</b> ke sistem nasional <b>Halatuju 2035</b>: sebaik sahaja data dikemas kini (dalam masa seminit), sekurang-kurangnya sejam sekali semasa sistem digunakan, dan setiap hari 9:00 pagi. Tiada tindakan diperlukan. Ia dipaparkan di Halatuju dalam <b>Struktur › Negeri</b> bagi setiap negeri.
     Yang dihantar: capaian KPI utama, status, laporan lewat, milestone dan bilangan program/firma. <b>Tiada</b> nama atau e-mel pegawai dan tiada data firma individu.</p>
     ${r.ready ? "" : `<div class="err">Belum disetup. Tetapkan <code>NASIONAL_URL</code> dan rahsia <code>NASIONAL_KEY</code> pada Worker (lihat PANDUAN-NRO.md › Sambungan nasional).</div>`}
     ${p.demo ? `<div class="err" style="background:#fff7e6;border-color:#f0c36d;color:#7a5200">Mod demo: data rekaan. Halatuju akan menandakan ringkasan ini sebagai <b>DEMO</b>.</div>` : ""}
-    <div class="tools"><button class="btn pri" data-act="hantarNas" ${r.ready ? "" : "disabled"}>Hantar sekarang (${it.length} inisiatif)</button></div>
     <h2 style="margin-top:24px">Penghantaran terakhir</h2>
-    ${r.log.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Masa</th><th>Cara</th><th>Keputusan</th><th>Inisiatif</th></tr></thead><tbody>${r.log.map((x) => `<tr><td class="nw note">${dmyt(x.at)}</td><td>${x.oleh}</td><td><span class="st ${x.ok ? "ok" : "bad"}">${x.ok ? "Diterima" : esc(x.error || "Gagal")}</span></td><td>${x.items ?? "–"}</td></tr>`).join("")}</tbody></table></div>` : `<p class="note">Belum pernah dihantar.</p>`}
+    ${r.log.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Masa</th><th>Pencetus</th><th>Keputusan</th><th>Inisiatif</th></tr></thead><tbody>${r.log.map((x) => `<tr><td class="nw note">${dmyt(x.at)}</td><td>${{ auto: "Automatik (data berubah)", cron: "Harian 9:00 pagi", hantar: "Manual" }[x.oleh] || esc(x.oleh)}</td><td><span class="st ${x.ok ? "ok" : "bad"}">${x.ok ? "Diterima oleh Halatuju" : esc(x.error || "Gagal")}</span></td><td>${x.items ?? "–"}</td></tr>`).join("")}</tbody></table></div>` : `<p class="note">Belum pernah dihantar.</p>`}
     <h2 style="margin-top:24px">Pratonton (${dmy(p.tarikh)})</h2>
     <div class="scroll"><table class="tbl"><thead><tr><th>Inisiatif</th><th>Negeri</th><th>KPI utama</th><th>Capaian</th><th>Status</th><th>Milestone</th><th>Program / firma</th></tr></thead><tbody>
     ${it.map((x) => `<tr><td><a href="#/s/${x.id}"><b>${x.id}</b></a> ${esc(x.nama)}</td><td>${x.negeri}</td><td class="note">${x.kpi ? esc(x.kpi.nama) : "–"}</td>
       <td class="nw">${x.peratus == null ? "–" : x.peratus + "%"}<div class="note">jangkaan ${x.jangkaan}%</div></td><td><span class="st ${ton(x.ton)}">${esc(x.status)}</span>${x.lewat ? `<div class="note">lewat ${x.lewatHari} hari</div>` : ""}</td>
       <td class="nw">${x.milestone.selesai}/${x.milestone.jumlah}${x.milestone.lewat ? ` <span class="st bad">${x.milestone.lewat} lewat</span>` : ""}</td><td class="nw">${x.program.jumlah} / ${x.program.firma}</td></tr>`).join("")}
     </tbody></table></div>`;
-  ACT.hantarNas = (btn) => busy(btn, async () => {
-    const o = await api("POST", "/admin/nasional", {});
-    toast(o.ok ? `Dihantar: ${o.items} inisiatif diterima oleh Halatuju 2035.` : "Gagal: " + (o.error || "ralat"), !o.ok);
-    await nasional();
-  });
 }
 
 // ---------- Sekretariat: peringatan ----------

@@ -2,6 +2,7 @@
 // Dibina oleh:  node worker/build.mjs  → worker/dist/index.js
 import { handleApi } from "../lib/api.js";
 import { handleAuth } from "../lib/auth.js";
+import { autoHantar } from "../lib/nasional.js";
 import html from "../public/index.html";
 import css from "../public/app.css";
 import js from "./dist/app.js.txt";
@@ -26,9 +27,15 @@ const STATIC = {
 const SEC = { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "same-origin", "X-Frame-Options": "DENY" };
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const path = new URL(request.url).pathname;
-    if (path.startsWith("/api/")) return handleApi(request, env);
+    if (path.startsWith("/api/")) {
+      const res = await handleApi(request, env);
+      // Ringkasan ke Halatuju 2035 secara automatik (latar belakang, tidak melambatkan pengguna):
+      // selepas data berubah – paling kerap sekali seminit; selainnya sekali sejam semasa sistem digunakan.
+      if (ctx && res.status < 400 && path !== "/api/cron") ctx.waitUntil(autoHantar(env, env.DB, request.method === "GET" ? 3600 : 60).catch((e) => console.error("nasional", e)));
+      return res;
+    }
     if (path.startsWith("/auth/")) return handleAuth(request, env);
     const f = STATIC[path];
     if (f) return new Response(f[0], { headers: { "Content-Type": f[1], "Cache-Control": f[2] || "no-cache", ...SEC } });

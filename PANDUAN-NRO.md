@@ -269,7 +269,7 @@ Sistem NRO menghantar ringkasan inisiatif negeri (Perlis, Kedah, Pulau Pinang) k
 1. Jana satu rahsia panjang (contoh `openssl rand -hex 32`). Nilai yang **sama** dipasang di kedua-dua sistem.
 2. Halatuju (Cloudflare Pages › halatuju2035 › Settings › Variables and Secrets): tambah rahsia `WILAYAH_KEY_NRO`.
 3. Worker NRO: `npx wrangler secret put NASIONAL_KEY` (nilai sama), dan tambah pemboleh ubah `NASIONAL_URL = "https://halatuju-2035.pages.dev/api/wilayah/terima"` dalam `wrangler.toml` › `[vars]`.
-4. `npx wrangler deploy`. Log masuk sebagai Sekretariat › Pentadbiran › **Hantar ke Nasional** › **Hantar sekarang**.
+4. `npx wrangler deploy`. Tiada butang: ringkasan dihantar automatik sebaik data dikemas kini (maksimum seminit sekali), sejam sekali semasa sistem digunakan, dan setiap hari 9:00 pagi. Status: Pentadbiran › **Sambungan Nasional**.
 
 Jika `NASIONAL_URL` atau `NASIONAL_KEY` tiada, penghantaran dilangkau tanpa ralat. Setiap penghantaran direkod dalam log audit.
 
